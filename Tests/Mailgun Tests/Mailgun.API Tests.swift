@@ -1,4 +1,6 @@
 import Byte
+import Command
+import Command_Interface
 import Email
 import HTTP
 import HTTP_Router
@@ -6,6 +8,8 @@ import HTTP_Router_Interface
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
+import MCP
+import MCP_Interface
 import Mailgun
 import Mailgun_Test_Support
 import Testing
@@ -51,6 +55,8 @@ extension Mailgun.API.Test.Unit {
     func `a send is printed as a POST of the message as a form to the domain's messages`() throws {
         let call = Mailgun.API.Call.messages(.send(domain: "mg.pointfree.co", try Mailgun.API.Test.message()))
         let request = try Mailgun.API.router.request(for: call)
+
+        #expect(try Mailgun.API.router.call(for: request) == call)
 
         #expect(request.method == .post)
         #expect(request.target.reference == "/v3/mg.pointfree.co/messages")
@@ -98,6 +104,18 @@ extension Mailgun.API.Test.Unit {
         #expect(validation.result == .undeliverable)
         #expect(validation.risk == .high)
         #expect(validation.reason == ["mailbox_does_not_exist"])
+    }
+
+    @Test
+    func `the MCP tools of the root are named by the path to each operation`() {
+        let tools = MCP.Server.Tool.tools(of: Mailgun.API.holding())
+
+        #expect(tools.map(\.definition.name) == ["messages_send", "unsubscribes_add", "validations_validate"])
+    }
+
+    @Test
+    func `the subcommands of a contract are named by its operations`() {
+        #expect(Command.Invocation.subcommands(of: Mailgun.Messages.holding(.init())).map(\.name) == ["send"])
     }
 
     @Test
@@ -158,5 +176,16 @@ extension Mailgun.API.Test.Integration {
             )
         )
         #expect(await Mailgun.API.Laws.answers(Mailgun.Validations.Validate.self, .init(address: person), at: \.validations, as: mailgun))
+    }
+
+    @Test
+    func `the recording double of the root records each call as the root's call`() async throws {
+        let recording = Interface::Interface.Recording<Mailgun.API.Call>()
+        let mailgun = Mailgun.API(answering: Interface::Interface.Recorded(Mailgun.API.holding(), in: recording))
+        let person = try Mailgun.API.Test.address("person@example.com")
+
+        _ = try await mailgun.validations.validate(person)
+
+        #expect(recording.calls == [.validations(.validate(person))])
     }
 }

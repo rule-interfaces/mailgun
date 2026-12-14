@@ -14,11 +14,12 @@
         ) throws(IETF.RFC.`9110`.Field.Error) -> HTTP.Client {
             let credentials: IETF.RFC.`7617`.Basic
             do {
-                credentials = try IETF.RFC.`7617`.Basic(userID: "api", password: key.rawValue)
+                credentials = try IETF.RFC.`7617`.Basic(userID: "api", password: key.description)
             } catch {
                 throw .invalidFieldValue(value: "api", reason: "\(error)")
             }
-            return client
+            return
+                client
                 .origin(region.origin)
                 .header(IETF.RFC.`9110`.Field(name: .authorization, value: try .init(credentials.authorizationHeaderValue())))
                 .header(IETF.RFC.`9110`.Field(name: .init(unchecked: "Accept"), value: .init(unchecked: "application/json")))

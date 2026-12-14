@@ -18,10 +18,10 @@
 
             case .multipart(let multipart):
                 guard multipart.subtype == .alternative else {
-                    throw Email.Undelivered("Mailgun takes a text and an HTML body as alternatives, not a multipart/\(multipart.subtype.rawValue) one")
+                    throw Email.Undelivered("Mailgun takes a text and an HTML body as alternatives, not a multipart/\(multipart.subtype) one")
                 }
                 for part in multipart.parts {
-                    let content = String(decoding: part.content.rawValue.map(\.bitPattern), as: UTF8.self)
+                    let content = part.content.description
                     switch (part.contentType?.type.lowercased(), part.contentType?.subtype.lowercased()) {
                     case ("text", "plain"): text = content
                     case ("text", "html"): html = content
@@ -30,7 +30,7 @@
                 }
             }
             var headers = letter.additionalHeaders.map { header in
-                Mailgun.Message.Header(name: header.name.rawValue, value: header.value.rawValue)
+                Mailgun.Message.Header(name: header.name.description, value: header.value.description)
             }
             if let replyTo = letter.replyTo {
                 headers.insert(Mailgun.Message.Header(name: "Reply-To", value: replyTo.description), at: 0)

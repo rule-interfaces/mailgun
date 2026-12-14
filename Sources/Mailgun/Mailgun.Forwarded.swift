@@ -1,5 +1,10 @@
+import Coder_Macros
+public import JSON
+public import JSON_Macros
+
 extension Mailgun {
-    @frozen public struct Forwarded: Hashable, Sendable {
+    @Coded(nulls: .omitted)
+    @frozen public struct Forwarded: JSON.Coded, Hashable, Sendable {
         public var recipient: Email.Address
         public var sender: Email.Address
         public var subject: String?

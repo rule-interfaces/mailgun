@@ -45,9 +45,11 @@ extension Mailgun.Message.Form: HTTP.Body.Coder.`Protocol` {
             case "o:tracking": try Mailgun.Form.once(try Mailgun.Form.flag(value), into: &tracking)
             case "o:tracking-opens": try Mailgun.Form.once(try Mailgun.Form.flag(value), into: &opens)
             case "o:testmode": try Mailgun.Form.once(try Mailgun.Form.flag(value), into: &testing)
+
             case "o:tracking-clicks":
                 guard let value = Mailgun.Message.Clicks(rawValue: value) else { throw .malformed }
                 try Mailgun.Form.once(value, into: &clicks)
+
             default:
                 guard name.hasPrefix("h:"), name.count > 2 else { throw .malformed }
                 headers.append(Mailgun.Message.Header(name: String(name.dropFirst(2)), value: value))
@@ -80,9 +82,9 @@ extension Mailgun.Message.Form: HTTP.Body.Coder.`Protocol` {
         pairs.append(("subject", output.subject))
         if let text = output.text { pairs.append(("text", text)) }
         if let html = output.html { pairs.append(("html", html)) }
-        pairs += output.tags.map { ("o:tag", $0.rawValue) }
+        pairs += output.tags.map { ("o:tag", $0.description) }
         if let tracking = output.tracking { pairs.append(("o:tracking", Mailgun.Form.flag(tracking))) }
-        if let clicks = output.clicks { pairs.append(("o:tracking-clicks", clicks.rawValue)) }
+        if let clicks = output.clicks { pairs.append(("o:tracking-clicks", clicks.description)) }
         if let opens = output.opens { pairs.append(("o:tracking-opens", Mailgun.Form.flag(opens))) }
         if let testing = output.testing { pairs.append(("o:testmode", Mailgun.Form.flag(testing))) }
         pairs += output.headers.map { ("h:" + $0.name, $0.value) }

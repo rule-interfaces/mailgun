@@ -10,19 +10,19 @@ extension Mailgun {
 extension Mailgun.Form {
     public static var contentType: HTTP.MediaType { HTTP.MediaType("application", "x-www-form-urlencoded") }
 
-    public static func pairs(_ bytes: [Byte]) -> [(String, String)] {
+    static func pairs(_ bytes: [Byte]) -> [(String, String)] {
         WHATWG.Form_URL_Encoded.parse(String(decoding: bytes.map(\.bitPattern), as: UTF8.self))
     }
 
-    public static func bytes(_ pairs: [(String, String)]) -> [Byte] {
+    static func bytes(_ pairs: [(String, String)]) -> [Byte] {
         WHATWG.Form_URL_Encoded.serialize(pairs).utf8.map(Byte.init(bitPattern:))
     }
 
-    public static func flag(_ value: Bool) -> String {
+    static func flag(_ value: Bool) -> String {
         value ? "yes" : "no"
     }
 
-    public static func flag(_ text: String) throws(HTTP.Router.Error) -> Bool {
+    static func flag(_ text: String) throws(HTTP.Router.Error) -> Bool {
         switch text {
         case "yes", "true": return true
         case "no", "false": return false
@@ -30,7 +30,7 @@ extension Mailgun.Form {
         }
     }
 
-    public static func address(_ text: String) throws(HTTP.Router.Error) -> Email.Address {
+    static func address(_ text: String) throws(HTTP.Router.Error) -> Email.Address {
         do {
             return try Email.Address(text)
         } catch {
@@ -38,7 +38,7 @@ extension Mailgun.Form {
         }
     }
 
-    public static func once<Value>(_ value: Value, into slot: inout Value?) throws(HTTP.Router.Error) {
+    static func once<Value>(_ value: Value, into slot: inout Value?) throws(HTTP.Router.Error) {
         guard slot == nil else { throw .malformed }
         slot = value
     }

@@ -13,3 +13,11 @@ extension Mailgun.Signature.Key: ExpressibleByStringLiteral {
         self.init(rawValue: value)
     }
 }
+
+extension Mailgun.Signature.Key: LosslessStringConvertible {
+    public init(_ description: String) {
+        self.init(rawValue: description)
+    }
+
+    public var description: String { rawValue }
+}

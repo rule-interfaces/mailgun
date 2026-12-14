@@ -8,4 +8,8 @@ extension Mailgun.Message {
     }
 }
 
+extension Mailgun.Message.Clicks: CustomStringConvertible {
+    public var description: String { rawValue }
+}
+
 extension Mailgun.Message.Clicks: JSON.Coded {}

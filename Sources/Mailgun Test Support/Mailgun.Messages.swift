@@ -9,7 +9,7 @@ extension Mailgun.Messages {
             }
             sent.record(input.message)
             return Mailgun.Message.Queued(
-                id: Mailgun.Message.ID(rawValue: "<\(sent.calls.count)@\(input.domain.rawValue)>"),
+                id: Mailgun.Message.ID(rawValue: "<\(sent.calls.count)@\(input.domain)>"),
                 message: "Queued. Thank you."
             )
         })
