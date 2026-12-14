@@ -16,12 +16,15 @@ extension Mailgun {
         public var html: String?
         @Absent([])
         public var tags: [Mailgun.Tag]
-        public var tracking: Bool?
+        public var testing: Mailgun.Setting?
+        public var tracking: Mailgun.Setting?
         public var clicks: Mailgun.Message.Clicks?
-        public var opens: Bool?
-        public var testing: Bool?
-        @Absent([])
-        public var headers: [Mailgun.Message.Header]
+        public var opens: Mailgun.Setting?
+        public var tls: Mailgun.Setting?
+        @Absent([:])
+        public var headers: [String: String]
+        @Absent([:])
+        public var variables: [String: String]
 
         public init(
             from: Email.Address,
@@ -32,11 +35,13 @@ extension Mailgun {
             text: String? = nil,
             html: String? = nil,
             tags: [Mailgun.Tag] = [],
-            tracking: Bool? = nil,
+            testing: Mailgun.Setting? = nil,
+            tracking: Mailgun.Setting? = nil,
             clicks: Mailgun.Message.Clicks? = nil,
-            opens: Bool? = nil,
-            testing: Bool? = nil,
-            headers: [Mailgun.Message.Header] = []
+            opens: Mailgun.Setting? = nil,
+            tls: Mailgun.Setting? = nil,
+            headers: [String: String] = [:],
+            variables: [String: String] = [:]
         ) {
             self.from = from
             self.to = to
@@ -46,11 +51,13 @@ extension Mailgun {
             self.text = text
             self.html = html
             self.tags = tags
+            self.testing = testing
             self.tracking = tracking
             self.clicks = clicks
             self.opens = opens
-            self.testing = testing
+            self.tls = tls
             self.headers = headers
+            self.variables = variables
         }
     }
 }

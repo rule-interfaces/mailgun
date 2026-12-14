@@ -1,15 +1,20 @@
+public import Form
 public import JSON
 
 extension Mailgun.Message {
     @frozen public enum Clicks: String, Hashable, Sendable, CaseIterable {
-        case yes
-        case no
+        case enabled = "yes"
+        case disabled = "no"
         case html = "htmlonly"
     }
 }
 
-extension Mailgun.Message.Clicks: CustomStringConvertible {
+extension Mailgun.Message.Clicks: LosslessStringConvertible {
+    public init?(_ description: String) {
+        self.init(rawValue: description)
+    }
+
     public var description: String { rawValue }
 }
 
-extension Mailgun.Message.Clicks: JSON.Coded {}
+extension Mailgun.Message.Clicks: JSON.Coded, Form.Coded {}

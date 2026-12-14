@@ -7,7 +7,7 @@ extension Mailgun {
     @frozen public struct API: API.Interface, Sendable {
         public protocol Interface {
             var messages: Mailgun.Messages { get }
-            var unsubscribes: Mailgun.Unsubscribes { get }
+            var suppressions: Mailgun.Suppressions.API { get }
             var validations: Mailgun.Validations { get }
         }
     }

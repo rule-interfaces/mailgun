@@ -35,16 +35,16 @@
             }
             let mailgun = Mailgun.API(over: try Mailgun.client(key: "key-secret", region: .eu, over: network))
             let message = Mailgun.Message(
-                from: try Email.Address("support@pointfree.co"),
+                from: try Email.Address("support@example.com"),
                 to: [try Email.Address("person@example.com")],
                 subject: "Welcome",
                 text: "Hello."
             )
 
-            _ = try await mailgun.messages.send(domain: "mg.pointfree.co", message)
+            _ = try await mailgun.messages.send(domain: try Domain("mg.example.com"), message)
 
             let request = try #require(asked.withLock { $0.first })
-            #expect(request.target.reference == "https://api.eu.mailgun.net/v3/mg.pointfree.co/messages")
+            #expect(request.target.reference == "https://api.eu.mailgun.net/v3/mg.example.com/messages")
             #expect(request.headers[.authorization].first?.text == "Basic YXBpOmtleS1zZWNyZXQ=")
             #expect(sent.calls == [message])
         }

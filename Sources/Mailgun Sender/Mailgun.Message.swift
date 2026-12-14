@@ -1,39 +1,21 @@
 #if Email
-    import Byte
     public import Email
-    import IETF_RFC_2046
     import IETF_RFC_5322
     public import Mailgun
 
     extension Mailgun.Message {
         public init(_ letter: Email) throws(Email.Undelivered) {
-            var text: String?
-            var html: String?
-            switch letter.body {
-            case .text(let bytes, _):
-                text = String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
-
-            case .html(let bytes, _):
-                html = String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
-
-            case .multipart(let multipart):
-                guard multipart.subtype == .alternative else {
-                    throw Email.Undelivered("Mailgun takes a text and an HTML body as alternatives, not a multipart/\(multipart.subtype) one")
-                }
-                for part in multipart.parts {
-                    let content = part.content.description
-                    switch (part.contentType?.type.lowercased(), part.contentType?.subtype.lowercased()) {
-                    case ("text", "plain"): text = content
-                    case ("text", "html"): html = content
-                    default: throw Email.Undelivered("Mailgun takes a text and an HTML part, not another kind of part")
-                    }
-                }
+            let text = letter.body.text(of: "plain")
+            let html = letter.body.text(of: "html")
+            guard text != nil || html != nil else {
+                throw Email.Undelivered("Mailgun takes a plain text body, an HTML body or both as alternatives in UTF-8, not this body")
             }
-            var headers = letter.additionalHeaders.map { header in
-                Mailgun.Message.Header(name: header.name.description, value: header.value.description)
+            var headers: [String: String] = [:]
+            for header in letter.additionalHeaders {
+                headers[header.name.description] = header.value.description
             }
             if let replyTo = letter.replyTo {
-                headers.insert(Mailgun.Message.Header(name: "Reply-To", value: replyTo.description), at: 0)
+                headers["Reply-To"] = replyTo.description
             }
             self.init(
                 from: letter.from,

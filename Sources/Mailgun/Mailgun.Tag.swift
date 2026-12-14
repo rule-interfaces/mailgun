@@ -1,3 +1,4 @@
+public import Form
 public import JSON
 
 extension Mailgun {
@@ -28,4 +29,4 @@ extension Mailgun.Tag {
     public static var all: Self { "*" }
 }
 
-extension Mailgun.Tag: JSON.Coded {}
+extension Mailgun.Tag: JSON.Coded, Form.Coded {}

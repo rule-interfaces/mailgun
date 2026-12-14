@@ -4,12 +4,18 @@ public import Mailgun
 extension Mailgun.API {
     public static func holding(
         sent: Interface::Interface.Recording<Mailgun.Message> = .init(),
-        unsubscribed: Interface::Interface.Recording<Mailgun.Unsubscribe> = .init(),
+        unsubscribes: [Mailgun.Unsubscribe] = [],
+        bounces: [Mailgun.Bounce] = [],
+        complaints: [Mailgun.Complaint] = [],
         validations: [Mailgun.Validation] = []
     ) -> Self {
         Self(
             messages: .holding(sent),
-            unsubscribes: .holding(unsubscribed),
+            suppressions: Mailgun.Suppressions.API(
+                unsubscribes: .holding(unsubscribes),
+                bounces: .holding(bounces),
+                complaints: .holding(complaints)
+            ),
             validations: .holding(validations)
         )
     }

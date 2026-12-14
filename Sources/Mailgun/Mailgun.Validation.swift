@@ -12,7 +12,9 @@ extension Mailgun {
         public var isRoleAddress: Bool
         @Absent([])
         public var reason: [Mailgun.Validation.Reason]
-        public var didYouMean: Email.Address?
+        public var didYouMean: String?
+        public var engagement: Mailgun.Validation.Engagement?
+        public var rootAddress: String?
 
         public init(
             address: Email.Address,
@@ -21,7 +23,9 @@ extension Mailgun {
             isDisposableAddress: Bool = false,
             isRoleAddress: Bool = false,
             reason: [Mailgun.Validation.Reason] = [],
-            didYouMean: Email.Address? = nil
+            didYouMean: String? = nil,
+            engagement: Mailgun.Validation.Engagement? = nil,
+            rootAddress: String? = nil
         ) {
             self.address = address
             self.result = result
@@ -30,6 +34,8 @@ extension Mailgun {
             self.isRoleAddress = isRoleAddress
             self.reason = reason
             self.didYouMean = didYouMean
+            self.engagement = engagement
+            self.rootAddress = rootAddress
         }
     }
 }
