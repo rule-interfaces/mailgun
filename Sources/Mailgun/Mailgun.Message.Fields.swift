@@ -51,7 +51,8 @@ extension Mailgun.Message.Fields: Form.Coding {
             opens: output.11,
             tls: output.12,
             headers: output.13,
-            variables: output.14
+            variables: output.14,
+            attachments: []
         )
     }
 

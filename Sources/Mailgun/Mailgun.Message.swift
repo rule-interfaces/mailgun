@@ -25,6 +25,8 @@ extension Mailgun {
         public var headers: [String: String]
         @Absent([:])
         public var variables: [String: String]
+        @Absent([])
+        public var attachments: [Mailgun.Attachment]
 
         public init(
             from: Email.Address,
@@ -41,7 +43,8 @@ extension Mailgun {
             opens: Mailgun.Setting? = nil,
             tls: Mailgun.Setting? = nil,
             headers: [String: String] = [:],
-            variables: [String: String] = [:]
+            variables: [String: String] = [:],
+            attachments: [Mailgun.Attachment] = []
         ) {
             self.from = from
             self.to = to
@@ -58,6 +61,7 @@ extension Mailgun {
             self.tls = tls
             self.headers = headers
             self.variables = variables
+            self.attachments = attachments
         }
     }
 }

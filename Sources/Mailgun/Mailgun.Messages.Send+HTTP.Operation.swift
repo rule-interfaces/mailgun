@@ -12,6 +12,6 @@ extension Mailgun.Messages.Send: HTTP.Operation {
         "v3"
         HTTP.Segment.form(Domain.self)
         "messages"
-        HTTP.Body.multipart(Mailgun.Message.self)
+        HTTP.Body.message
     }
 }
