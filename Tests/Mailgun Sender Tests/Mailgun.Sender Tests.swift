@@ -14,7 +14,7 @@
     import Testing
 
     @Suite(.timeLimit(.minutes(1)))
-    struct `Mail.Sender over Mailgun Tests` {
+    struct `Mailgun.Sender Tests` {
         final class Seen: Sendable {
             let requests = Mutex<[IETF.RFC.`9110`.Message.Request<[Byte]>]>([])
         }

@@ -24,7 +24,7 @@
     }
 
     extension Mailgun.Key.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the client sends to the region's origin with Basic credentials, and the router reads the request back`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let sent = Interface::Interface.Recording<Mailgun.Message>()

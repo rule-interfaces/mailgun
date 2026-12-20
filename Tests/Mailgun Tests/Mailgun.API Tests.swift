@@ -99,7 +99,7 @@ extension Mailgun.API.Test.Unit {
         #expect(try Mailgun.API.Laws.reads(call))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a validation reads Mailgun's answer, with values it does not list and members it does not model`() async throws {
         let answer = #"""
             {"address":"person@example.com","did_you_mean":null,"engagement":{"engaging":false,"behavior":"disengaged","is_bot":false},
@@ -144,7 +144,7 @@ extension Mailgun.API.Test.Unit {
         #expect(try Mailgun.API.Laws.reads(clear))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `unsubscribes are added as a JSON list, and a list reads Mailgun's page with its dates`() async throws {
         let domain = try Mailgun.API.Test.domain()
         let person = try Mailgun.API.Test.address("person@example.com")
@@ -168,7 +168,7 @@ extension Mailgun.API.Test.Unit {
         #expect(listed.paging.next?.description.hasSuffix("page=next&address=person%40example.com&limit=100") == true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a refusal keeps the status and Mailgun's message`() async throws {
         let messages = Mailgun.Messages(sending: { _ in Mailgun.API.Test.answer(#"{"message":"Invalid private key"}"#, status: .unauthorized) })
 
@@ -195,7 +195,7 @@ extension Mailgun.API.Test.Unit {
 }
 
 extension Mailgun.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the root built over the served fake keeps each message it was sent`() async throws {
         let sent = Interface::Interface.Recording<Mailgun.Message>()
         let mailgun = Mailgun.API(sending: Mailgun.API.served(.holding(sent: sent)))
@@ -206,7 +206,7 @@ extension Mailgun.API.Test.Integration {
         #expect(queued.id == "<1@mg.example.com>")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the fake refuses a message without a body, with Mailgun's message, and keeps nothing`() async throws {
         let sent = Interface::Interface.Recording<Mailgun.Message>()
         let mailgun = Mailgun.API(sending: Mailgun.API.served(.holding(sent: sent)))
@@ -220,7 +220,7 @@ extension Mailgun.API.Test.Integration {
         #expect(sent.calls.isEmpty)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `each call through the served fake ends as the fake called directly, a refusal included`() async throws {
         let domain = try Mailgun.API.Test.domain()
         let person = try Mailgun.API.Test.address("person@example.com")
@@ -263,7 +263,7 @@ extension Mailgun.API.Test.Integration {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the recording double of the root records each call as the root's call`() async throws {
         let recording = Interface::Interface.Recording<Mailgun.API.Call>()
         let mailgun = Mailgun.API(answering: Interface::Interface.Recorded(Mailgun.API.holding(), in: recording))

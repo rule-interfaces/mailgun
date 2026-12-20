@@ -12,6 +12,15 @@
             domain: Domain,
             pacing: Duration = .milliseconds(200)
         ) -> Mail.Sender {
+            .mailgun(messages, domain: domain, pacing: pacing, clock: ContinuousClock())
+        }
+
+        public static func mailgun(
+            _ messages: Mailgun.Messages,
+            domain: Domain,
+            pacing: Duration,
+            clock: some Clock<Duration>
+        ) -> Mail.Sender {
             Mail.Sender(
                 sendLetter: { input throws(Mail.Undelivered) in
                     try await Mailgun.deliver(input.letter, to: messages, domain: domain)
@@ -20,7 +29,9 @@
                     var results: [Result<Void, Mail.Undelivered>] = []
                     results.reserveCapacity(input.letters.count)
                     for (index, letter) in input.letters.enumerated() {
-                        if index > 0, pacing > .zero { try? await Task.sleep(for: pacing) }
+                        if index > 0, pacing > .zero {
+                            do { try await clock.sleep(for: pacing) } catch {}
+                        }
                         do throws(Mail.Undelivered) {
                             try await Mailgun.deliver(letter, to: messages, domain: domain)
                             results.append(.success(()))
@@ -41,26 +52,6 @@
             pacing: Duration = .milliseconds(200)
         ) throws(Mailgun.Key.Error) -> Mail.Sender {
             .mailgun(Mailgun.Messages(over: try Mailgun.client(key: key, region: region, over: client)), domain: domain, pacing: pacing)
-        }
-    }
-
-    extension Mailgun {
-        static func deliver(_ letter: Email, to messages: Mailgun.Messages, domain: Domain) async throws(Mail.Undelivered) {
-            let message = try Mailgun.Message(letter)
-            do throws(Mailgun.Failure) {
-                _ = try await messages.send(domain: domain, message)
-            } catch {
-                throw Mail.Undelivered(error)
-            }
-        }
-    }
-
-    extension Mail.Undelivered {
-        init(_ failure: Mailgun.Failure) {
-            switch failure {
-            case .refused(_, let status) where status.isClientError && status.code != 429: self = .refused
-            case .refused, .unreachable, .unreadable: self = .unavailable
-            }
         }
     }
 #endif

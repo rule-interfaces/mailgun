@@ -84,8 +84,12 @@
             case ("text", "html"): html = try string(of: part, .html)
 
             case ("multipart", _):
-                guard let nested = try? IETF.RFC.`2046`.Multipart(binary: [Byte](part.content), boundary: boundary(of: type), subtype: .mixed)
-                else { throw .unsupported(.attachments) }
+                let nested: IETF.RFC.`2046`.Multipart
+                do {
+                    nested = try IETF.RFC.`2046`.Multipart(binary: [Byte](part.content), boundary: boundary(of: type), subtype: .mixed)
+                } catch {
+                    throw .unsupported(.attachments)
+                }
                 try read(nested)
 
             default: throw .unsupported(.attachments)
@@ -93,8 +97,12 @@
         }
 
         func boundary(of type: IETF.RFC.`2045`.ContentType) throws(Mail.Undelivered) -> IETF.RFC.`2046`.Boundary {
-            guard let text = type.boundary, let boundary = try? IETF.RFC.`2046`.Boundary(text) else { throw .unsupported(.attachments) }
-            return boundary
+            guard let text = type.boundary else { throw .unsupported(.attachments) }
+            do {
+                return try IETF.RFC.`2046`.Boundary(text)
+            } catch {
+                throw .unsupported(.attachments)
+            }
         }
 
         func content(of part: IETF.RFC.`2046`.BodyPart) throws(Mail.Undelivered) -> [UInt8] {
