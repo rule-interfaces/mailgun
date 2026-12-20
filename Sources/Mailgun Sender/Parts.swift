@@ -79,7 +79,7 @@
                 return
             }
             guard let type else { throw .unsupported(.attachments) }
-            switch (type.type.lowercased(), type.subtype.lowercased()) {
+            switch (type.type.description.lowercased(), type.subtype.description.lowercased()) {
             case ("text", "plain"): text = try string(of: part, .text)
             case ("text", "html"): html = try string(of: part, .html)
 
