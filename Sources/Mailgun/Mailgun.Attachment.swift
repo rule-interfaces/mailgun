@@ -20,14 +20,14 @@ extension Mailgun {
             self.inline = inline
         }
 
-        public init(filename: String, contentType: String? = nil, content: [UInt8], inline: Bool = false) {
+        public init(filename: String, contentType: String? = nil, bytes: [UInt8], inline: Bool = false) {
             self.filename = filename
             self.contentType = contentType
-            self.base64 = content.map(Byte.init(bitPattern:)).base64.encoded()
+            self.base64 = bytes.map(Byte.init(bitPattern:)).base64.encoded()
             self.inline = inline
         }
 
-        public var content: [UInt8]? {
+        public var bytes: [UInt8]? {
             [Byte](base64Encoded: base64)?.map(\.bitPattern)
         }
     }

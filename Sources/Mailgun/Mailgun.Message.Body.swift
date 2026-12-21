@@ -44,7 +44,7 @@ extension Mailgun.Message.Body: HTTP.Body.Coder.`Protocol` {
             Mailgun.Attachment(
                 filename: file.filename.value,
                 contentType: file.contentType?.description,
-                content: file.content,
+                bytes: file.content,
                 inline: file.fieldName == "inline"
             )
         }
@@ -59,7 +59,7 @@ extension Mailgun.Message.Body: HTTP.Body.Coder.`Protocol` {
                 fields.append(try IETF.RFC.`7578`.Form.Data.Field(name: pair.name, value: pair.value))
             }
             for attachment in output.attachments {
-                guard let content = attachment.content else { throw Mailgun.Message.Body.Unreadable() }
+                guard let content = attachment.bytes else { throw Mailgun.Message.Body.Unreadable() }
                 var contentType: IETF.RFC.`2045`.ContentType?
                 if let text = attachment.contentType {
                     contentType = try IETF.RFC.`2045`.ContentType(text)

@@ -72,7 +72,7 @@
                     Mailgun.Attachment(
                         filename: filename.value,
                         contentType: type?.description,
-                        content: try content(of: part),
+                        bytes: try content(of: part),
                         inline: disposition?.type == .inline
                     )
                 )
