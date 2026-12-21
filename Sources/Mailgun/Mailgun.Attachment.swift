@@ -21,7 +21,10 @@ extension Mailgun {
         }
 
         public init(filename: String, contentType: String? = nil, content: [UInt8], inline: Bool = false) {
-            self.init(filename: filename, contentType: contentType, base64: content.map(Byte.init(bitPattern:)).base64.encoded(), inline: inline)
+            self.filename = filename
+            self.contentType = contentType
+            self.base64 = content.map(Byte.init(bitPattern:)).base64.encoded()
+            self.inline = inline
         }
 
         public var content: [UInt8]? {
