@@ -26,6 +26,7 @@
     extension Mailgun.Key.Test.Integration {
         @Test(.timeLimit(.minutes(1)))
         func `the client sends to the region's origin with Basic credentials, and the router reads the request back`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let sent = Interface::Interface.Recording<Mailgun.Message>()
             let fake = Mailgun.API.holding(sent: sent)
