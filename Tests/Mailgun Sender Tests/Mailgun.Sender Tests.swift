@@ -119,7 +119,7 @@
         @Test
         func `a client error is refused and a server error is unavailable`() async throws {
             let letter = try Self.letter()
-            #expect(try await Self.failure(letter, answering: 401) == .refused)
+            #expect(try await Self.failure(letter, answering: 401) == .refused(reason: "Queued. Thank you."))
             #expect(try await Self.failure(letter, answering: 503) == .unavailable)
             #expect(try await Self.failure(letter, answering: 429) == .unavailable)
         }

@@ -5,7 +5,9 @@
     extension Mail.Undelivered {
         init(_ failure: Mailgun.Failure) {
             switch failure {
-            case .refused(_, let status) where status.isClientError && status.code != 429: self = .refused
+            case .refused(let error, let status) where status.isClientError && status.code != 429:
+                self = .refused(reason: error?.message)
+
             case .refused, .unreachable, .unreadable: self = .unavailable
             }
         }
