@@ -7,6 +7,7 @@ public import HTTP_Router_Multipart
 import IANA_Media_Types
 import IETF_RFC_2045
 import IETF_RFC_2183
+import IETF_RFC_6838
 import IETF_RFC_7578
 
 extension Mailgun.Message {
@@ -40,14 +41,26 @@ extension Mailgun.Message.Body: HTTP.Body.Coder.`Protocol` {
         } catch {
             throw .malformed
         }
-        message.attachments = decoded.files.map { file in
-            Mailgun.Attachment(
-                filename: file.filename.value,
-                contentType: file.contentType?.description,
-                bytes: file.content,
-                inline: file.fieldName == "inline"
+        var attachments: [Mailgun.Attachment] = []
+        for file in decoded.files {
+            var contentType: IETF.RFC.`6838`.MediaType?
+            if let type = file.contentType {
+                do throws(IETF.RFC.`6838`.MediaType.Error) {
+                    contentType = try IETF.RFC.`6838`.MediaType(type.description)
+                } catch {
+                    throw .malformed
+                }
+            }
+            attachments.append(
+                Mailgun.Attachment(
+                    filename: file.filename,
+                    contentType: contentType,
+                    bytes: file.content,
+                    inline: file.fieldName == "inline"
+                )
             )
         }
+        message.attachments = attachments
         return message
     }
 
@@ -62,12 +75,12 @@ extension Mailgun.Message.Body: HTTP.Body.Coder.`Protocol` {
                 guard let content = attachment.bytes else { throw Mailgun.Message.Body.Unreadable() }
                 var contentType: IETF.RFC.`2045`.ContentType?
                 if let text = attachment.contentType {
-                    contentType = try IETF.RFC.`2045`.ContentType(text)
+                    contentType = try IETF.RFC.`2045`.ContentType(text.description)
                 }
                 files.append(
                     try IETF.RFC.`7578`.Form.Data.File(
                         fieldName: attachment.inline ? "inline" : "attachment",
-                        filename: try IETF.RFC.`2183`.Filename(attachment.filename),
+                        filename: attachment.filename,
                         contentType: contentType,
                         content: content
                     )

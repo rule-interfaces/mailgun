@@ -7,6 +7,7 @@
     import IETF_RFC_2183
     import IETF_RFC_4648
     import IETF_RFC_5322
+    import IETF_RFC_6838
 
     extension Mailgun.Message {
         public init(_ letter: Email) throws(Mail.Undelivered) {
@@ -68,10 +69,18 @@
             let disposition = part.headers.contentDisposition
             let type = part.contentType
             if let filename = disposition?.filename {
+                var contentType: IETF.RFC.`6838`.MediaType?
+                if let type {
+                    do throws(IETF.RFC.`6838`.MediaType.Error) {
+                        contentType = try IETF.RFC.`6838`.MediaType(type.description)
+                    } catch {
+                        throw .unsupported(.attachments)
+                    }
+                }
                 attachments.append(
                     Mailgun.Attachment(
-                        filename: filename.value,
-                        contentType: type?.description,
+                        filename: filename,
+                        contentType: contentType,
                         bytes: try content(of: part),
                         inline: disposition?.type == .inline
                     )
