@@ -111,10 +111,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Mailgun"),
                 .target(name: "Mailgun HTTP Client"),
-                .product(name: "Email", package: "email", condition: .when(traits: ["Mail"])),
                 .product(name: "Mail", package: "mail", condition: .when(traits: ["Mail"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Mail"])),
-                .product(name: "HTTP", package: "http", condition: .when(traits: ["Mail"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Mail"])),
                 .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["Mail"])),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838", condition: .when(traits: ["Mail"])),
@@ -122,7 +120,6 @@ let package = Package(
                 .product(name: "IETF RFC 2046", package: "ietf-rfc-2046", condition: .when(traits: ["Mail"])),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["Mail"])),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["Mail"])),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Mail"])),
             ]
         ),
         .target(
