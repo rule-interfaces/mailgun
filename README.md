@@ -1,22 +1,162 @@
 # mailgun
 
-Use this package when a program sends mail through Mailgun, keeps its suppressions, validates an address, or takes what Mailgun forwards, and you want each call as one typed value. `Mailgun.API` is the root of the interfaces. Its `messages` is the contract `Mailgun.Messages` with `send`. Its `suppressions` is `Mailgun.Suppressions.API`, whose `unsubscribes`, `bounces` and `complaints` each have `list`, `retrieve`, `add`, `delete` and `clear`. Its `validations` has `validate`. A call is one value, such as `.suppressions(.unsubscribes(.retrieve(domain: domain, address: address)))`, and `Mailgun.API.router` prints it as a request and reads the request back. Build the client with `Mailgun.API(over: try Mailgun.client(key: key, region: .us, over: transport))` from the product `Mailgun HTTP Client` with the trait `HTTPClient`. `Mailgun.Sender`, in the product `Mailgun Sender` with the trait `Email`, is an `Email.Sender` of email over `Mailgun.Messages`. `Mailgun.Forwarding` is the interface a program serves to take what a Mailgun route forwards, as stripe's `Stripe.Webhook` is. `Mailgun.Signature` verifies what Mailgun signs. `Mailgun Test Support` holds an implementation of each contract in memory, the served fake and the laws as functions.
+Mailgun's API on the rule.codes stack
 
-The package follows [stripe](https://github.com/rule-codes/stripe): one requirement in an `@Interface` protocol and one typed route per operation, and the failure once for the vendor. A domain is the fleet's `Domain`, an address is email's `Email.Address`, and a date is RFC 5322's `DateTime`; the coders that put them in a path, a query, a form and JSON are in form, json and email.
+Class: composition.
+
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-interfaces/mailgun", branch: "main")`
+- `.product(name: "Mailgun", package: "mailgun")`
+- `.product(name: "Mailgun HTTP Client", package: "mailgun")`
+- `.product(name: "Mailgun Sender", package: "mailgun")`
+- `.product(name: "Mailgun Test Support", package: "mailgun")`
+
+## Products
+
+- `Mailgun` (library)
+- `Mailgun HTTP Client` (library)
+- `Mailgun Sender` (library)
+- `Mailgun Test Support` (library)
+
+## Traits
+
+- `HTTPClient`
+- `Mail`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Mailgun
+
+- `Mailgun` (enum)
+- `Mailgun.API` (struct)
+- `Mailgun.API.Interface` (protocol)
+- `Mailgun.Acknowledgement` (struct)
+- `Mailgun.Attachment` (struct)
+- `Mailgun.Bounce` (struct)
+- `Mailgun.Bounce.Code` (struct)
+- `Mailgun.Bounces` (struct)
+- `Mailgun.Bounces.Interface` (protocol)
+- `Mailgun.Complaint` (struct)
+- `Mailgun.Complaints` (struct)
+- `Mailgun.Complaints.Interface` (protocol)
+- `Mailgun.Error` (struct)
+- `Mailgun.Failure` (enum)
+- `Mailgun.Failure.Refusal` (struct)
+- `Mailgun.Failure.Refusal.Body` (typealias)
+- `Mailgun.Failure.Refusal.Buffer` (typealias)
+- `Mailgun.Failure.Refusal.Failure` (typealias)
+- `Mailgun.Failure.Refusal.Input` (typealias)
+- `Mailgun.Failure.Refusal.Output` (typealias)
+- `Mailgun.Forwarded` (struct)
+- `Mailgun.Forwarded.Fields` (struct)
+- `Mailgun.Forwarded.Fields.Buffer` (typealias)
+- `Mailgun.Forwarded.Fields.Failure` (typealias)
+- `Mailgun.Forwarded.Fields.Input` (typealias)
+- `Mailgun.Forwarded.Fields.Output` (typealias)
+- `Mailgun.Forwarded.Stripped` (struct)
+- `Mailgun.Forwarding` (struct)
+- `Mailgun.Forwarding.Interface` (protocol)
+- `Mailgun.Key` (struct)
+- `Mailgun.Message` (struct)
+- `Mailgun.Message.Body` (struct)
+- `Mailgun.Message.Body.Body` (typealias)
+- `Mailgun.Message.Body.Buffer` (typealias)
+- `Mailgun.Message.Body.Failure` (typealias)
+- `Mailgun.Message.Body.Input` (typealias)
+- `Mailgun.Message.Body.Output` (typealias)
+- `Mailgun.Message.Clicks` (enum)
+- `Mailgun.Message.Fields` (struct)
+- `Mailgun.Message.Fields.Buffer` (typealias)
+- `Mailgun.Message.Fields.Failure` (typealias)
+- `Mailgun.Message.Fields.Input` (typealias)
+- `Mailgun.Message.Fields.Output` (typealias)
+- `Mailgun.Message.ID` (struct)
+- `Mailgun.Message.Queued` (struct)
+- `Mailgun.Messages` (struct)
+- `Mailgun.Messages.Interface` (protocol)
+- `Mailgun.Page` (struct)
+- `Mailgun.Paging` (struct)
+- `Mailgun.Region` (enum)
+- `Mailgun.Setting` (enum)
+- `Mailgun.Signature` (struct)
+- `Mailgun.Signature.Failure` (enum)
+- `Mailgun.Signature.Key` (struct)
+- `Mailgun.Suppressions` (enum)
+- `Mailgun.Suppressions.API` (struct)
+- `Mailgun.Suppressions.API.Interface` (protocol)
+- `Mailgun.Suppressions.Page` (struct)
+- `Mailgun.Suppressions.Pivot` (struct)
+- `Mailgun.Tag` (struct)
+- `Mailgun.Unsubscribe` (struct)
+- `Mailgun.Unsubscribes` (struct)
+- `Mailgun.Unsubscribes.Interface` (protocol)
+- `Mailgun.Validation` (struct)
+- `Mailgun.Validation.Engagement` (struct)
+- `Mailgun.Validation.Engagement.Behavior` (struct)
+- `Mailgun.Validation.Reason` (struct)
+- `Mailgun.Validation.Result` (struct)
+- `Mailgun.Validation.Risk` (struct)
+- `Mailgun.Validations` (struct)
+- `Mailgun.Validations.Interface` (protocol)
+
+### Mailgun_HTTP_Client
+
+- `Mailgun.Key.Error` (struct)
+
+### Mailgun_Test_Support
+
+- `Mailgun.API.Laws` (enum)
+
+## Operations
+
+### `Mailgun.Bounces`
+
+- `list(domain:_:)`: `GET /`
+- `retrieve(domain:address:)`: `GET /`
+- `add(domain:_:)`: `POST /`
+- `delete(domain:address:)`: `DELETE /`
+- `clear(domain:)`: `DELETE /`
+
+### `Mailgun.Complaints`
+
+- `list(domain:_:)`: `GET /`
+- `retrieve(domain:address:)`: `GET /`
+- `add(domain:_:)`: `POST /`
+- `delete(domain:address:)`: `DELETE /`
+- `clear(domain:)`: `DELETE /`
+
+### `Mailgun.Forwarding`
+
+- `forward(_:)`: `POST /`
+
+### `Mailgun.Messages`
+
+- `send(domain:_:)`: `POST /`
+
+### `Mailgun.Unsubscribes`
+
+- `list(domain:_:)`: `GET /`
+- `retrieve(domain:address:)`: `GET /`
+- `add(domain:_:)`: `POST /`
+- `delete(domain:address:)`: `DELETE /`
+- `clear(domain:)`: `DELETE /`
+
+### `Mailgun.Validations`
+
+- `validate(_:)`: `GET /`
 
 ## Laws
 
-- `.messages(.send(domain:_:))` is `POST /v3/{domain}/messages` with the message as `multipart/form-data`. Each recipient is its own `to`, `cc` or `bcc` field and each tag its own `o:tag` field. Test mode is `o:testmode`, tracking is `o:tracking`, `o:tracking-clicks` and `o:tracking-opens`, and TLS is `o:require-tls`; a setting is written `yes` or `no`, and clicks can also be `htmlonly`. Each header is a field named `h:` and its name, and each variable a field named `v:` and its name. A value that is `nil` or empty is left out.
-- `.suppressions(.unsubscribes(…))`, `.bounces(…)` and `.complaints(…)` are under `/v3/{domain}/unsubscribes`, `/bounces` and `/complaints`. `list` is a `GET` with its page as the query: `limit`, `page` (`first`, `last`, `next`, `previous` or another value), `address` and `term`. `retrieve` and `delete` are a `GET` and a `DELETE` of the address as one path segment. `add` is a `POST` with the records as a JSON list. `clear` is a `DELETE` of the whole table. A list answers a `Mailgun.Page` with its items and the paging addresses Mailgun gives. An unsubscribe with no tags given has the tag `*`, all tags. A record's `created_at` is read as an RFC 5322 date, `GMT` included.
-- `.validations(.validate(_:))` is `GET /v4/address/validate` with the address as the query parameter `address`. The answer is a `Mailgun.Validation`. Its result, risk, reasons and engagement behaviour are open values: the ones Mailgun documents are named, and any other is kept as written.
-- A response with a status from 400 to 599 is `Mailgun.Failure.refused` with Mailgun's `{"message": …}` as a `Mailgun.Error` and the status. A refusal whose body is not that error is `refused` with no error and the status. A send that throws is `unreachable`. An answer that does not read is `unreadable`.
-- `Mailgun.client(key:region:over:)` resolves each target against `https://api.mailgun.net` for `.us` or `https://api.eu.mailgun.net` for `.eu`, sends the key as RFC 7617 Basic credentials for the user `api`, and asks for JSON. It throws `Mailgun.Key.Error` when the key cannot be a field value.
-- `Mailgun.Signature.verify(key:at:tolerance:)` passes when the signature is the hexadecimal HMAC-SHA256 (RFC 2104) of the timestamp followed by the token, under the signing key, and the timestamp is within `tolerance` seconds (300 by default) of `at`. It throws `mismatch` when the code differs or is not 32 bytes of hexadecimal, and `stale` when the time is outside the window. The comparison takes the same time wherever the first difference is.
-- `Mailgun.Forwarding.router` reads `.forward(forwarded)` from `POST /forward` with the `application/x-www-form-urlencoded` form a route forwards, and prints it back. `Mailgun.Forwarded` reads the recipient, the sender, `From`, the subject, the plain and HTML bodies, their stripped forms and the signature, and leaves the other fields.
-- `Mailgun.Message(letter)` writes a letter's text body as `text`, its HTML body as `html`, and both from a `multipart/alternative` body, when the body is UTF-8 or US-ASCII and not encoded. Any other body is refused with `Email.Undelivered`, and nothing is sent. The reply address and the additional headers become `h:` fields.
-- `Mailgun.Sender` leaves a letter undelivered, with Mailgun's message, when Mailgun refuses it or cannot be reached.
-- In `Mailgun Test Support`, `Mailgun.API.holding(sent:unsubscribes:bounces:complaints:validations:)` records each message sent in an `Interface.Recording` and answers it with a numbered id, refuses a message with no body with Mailgun's message and `400`, answers `retrieve` and `delete` of an address it does not hold with `404`, and answers a validation it does not hold as `unknown`. `Mailgun.API.served(_:)` is a function from a request to a response that answers with an implementation. `Mailgun.API.Laws.reads(_:)` and `Mailgun.API.Laws.answers(_:_:at:as:)` call http-router's laws `HTTP.Law.reads` and `HTTP.Law.answers` with Mailgun's root.
-
-## Not declared yet
-
-Sending a MIME message (`messages.mime`), attachments and inline files, templates (`template`, `t:` fields), `o:deliverytime`, mailing lists, domains, events and logs, tags, webhook management and webhook events, routes and the allowlist. A route that forwards a message with attachments posts `multipart/form-data`, which `Mailgun.Forwarding` does not read.
+- `Mailgun.API.Laws.answers(_:_:at:as:)`
+- `Mailgun.API.Laws.reads(_:)`
