@@ -16,11 +16,7 @@ extension Mailgun.Key: ExpressibleByStringLiteral {
     }
 }
 
-extension Mailgun.Key: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
+extension Mailgun.Key: CustomStringConvertible {
     public var description: String { rawValue }
 }
 

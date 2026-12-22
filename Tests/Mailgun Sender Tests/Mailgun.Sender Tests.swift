@@ -29,7 +29,7 @@
         }
 
         static func sender(_ code: Int, into seen: Seen) throws -> Mail.Sender {
-            try .mailgun(key: "key-secret", domain: try Domain("mg.example.com"), client: answering(code, into: seen), pacing: .zero)
+            .mailgun(key: "key-secret", domain: try Domain("mg.example.com"), client: answering(code, into: seen), pacing: .zero)
         }
 
         static func failure(_ letter: Email, answering code: Int) async throws -> Mail.Undelivered? {
@@ -102,6 +102,76 @@
             let body = Self.body(try #require(seen.requests.withLock { $0.first }))
             #expect(body.contains("filename=\"note.txt\"; name=\"attachment\""))
             #expect(body.contains("\r\n\r\nAttached.\r\n"))
+        }
+
+        static func letter(_ body: Email.Body) throws -> Email {
+            try Email(
+                to: [Email.Address("person@example.com")],
+                from: Email.Address("support@example.com"),
+                date: date,
+                subject: "Body",
+                body: body
+            )
+        }
+
+        @Test
+        func `a US-ASCII letter of only HTML or only text is posted with that one body`() async throws {
+            let seen = Seen()
+            let sender = try Self.sender(200, into: seen)
+
+            try await sender.send(Self.letter(.html("<p>Hello.</p>".utf8.map(Byte.init(bitPattern:)), charset: .usASCII)))
+            try await sender.send(Self.letter(.text("Hello.".utf8.map(Byte.init(bitPattern:)), charset: .usASCII)))
+
+            let bodies = seen.requests.withLock { $0.map(Self.body) }
+            #expect(bodies.count == 2)
+            #expect(bodies[0].contains("\r\n\r\n<p>Hello.</p>\r\n"))
+            #expect(!bodies[0].contains("name=\"text\""))
+            #expect(bodies[1].contains("\r\n\r\nHello.\r\n"))
+            #expect(!bodies[1].contains("name=\"html\""))
+        }
+
+        @Test
+        func `a multipart body inside another is read to its text and its Base64 HTML`() async throws {
+            let nested =
+                "--inner\r\nContent-Type: text/plain\r\n\r\nHello.\r\n"
+                + "--inner\r\nContent-Type: text/html; charset=US-ASCII\r\nContent-Transfer-Encoding: base64\r\n\r\nPHA+SGVsbG8uPC9wPg==\r\n--inner--\r\n"
+            let multipart = try IETF.RFC.`2046`.Multipart(
+                subtype: .mixed,
+                parts: [
+                    .init(headers: .init(contentType: try IETF.RFC.`2045`.ContentType("multipart/alternative; boundary=inner")), content: .init(nested))
+                ],
+                boundary: IETF.RFC.`2046`.Boundary("outer")
+            )
+            let seen = Seen()
+
+            try await Self.sender(200, into: seen).send(Self.letter(.multipart(multipart)))
+
+            let body = Self.body(try #require(seen.requests.withLock { $0.first }))
+            #expect(body.contains("\r\n\r\nHello.\r\n"))
+            #expect(body.contains("\r\n\r\n<p>Hello.</p>\r\n"))
+        }
+
+        @Test
+        func `a part's bytes are posted as they are, whichever transfer encoding it is mailed in`() async throws {
+            for encoding in [IETF.RFC.`2045`.ContentTransferEncoding.base64, .quotedPrintable, .eightBit] {
+                var note = IETF.RFC.`2046`.BodyPart.Headers(contentTransferEncoding: encoding)
+                note.contentDisposition = .attachment(filename: try IETF.RFC.`2183`.Filename("note.txt"))
+                let multipart = try IETF.RFC.`2046`.Multipart(
+                    subtype: .mixed,
+                    parts: [
+                        .init(headers: .init(contentType: .textPlainUTF8, contentTransferEncoding: encoding), content: .init("Caf\u{E9} = open")),
+                        .init(headers: note, content: .init("Attached = here")),
+                    ],
+                    boundary: IETF.RFC.`2046`.Boundary("outer")
+                )
+                let seen = Seen()
+
+                try await Self.sender(200, into: seen).send(Self.letter(.multipart(multipart)))
+
+                let body = Self.body(try #require(seen.requests.withLock { $0.first }))
+                #expect(body.contains("\r\n\r\nCaf\u{E9} = open\r\n"))
+                #expect(body.contains("\r\n\r\nAttached = here\r\n"))
+            }
         }
 
         @Test

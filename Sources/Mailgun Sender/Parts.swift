@@ -5,7 +5,6 @@
     import IETF_RFC_2045
     import IETF_RFC_2046
     import IETF_RFC_2183
-    import IETF_RFC_4648
     import IETF_RFC_5322
     import IETF_RFC_6838
 
@@ -81,7 +80,7 @@
                     Mailgun.Attachment(
                         filename: filename,
                         contentType: contentType,
-                        bytes: try content(of: part),
+                        bytes: [Byte](part.content).map(\.bitPattern),
                         inline: disposition?.type == .inline
                     )
                 )
@@ -114,24 +113,10 @@
             }
         }
 
-        func content(of part: IETF.RFC.`2046`.BodyPart) throws(Mail.Undelivered) -> [UInt8] {
-            switch part.transferEncoding {
-            case nil, .sevenBit?, .eightBit?, .binary?:
-                return [Byte](part.content).map(\.bitPattern)
-
-            case .base64?:
-                guard let bytes = [Byte](base64Encoded: part.content.description) else { throw .unsupported(.attachments) }
-                return bytes.map(\.bitPattern)
-
-            case .quotedPrintable?:
-                throw .unsupported(.attachments)
-            }
-        }
-
         func string(of part: IETF.RFC.`2046`.BodyPart, _ field: Mail.Undelivered.Field) throws(Mail.Undelivered) -> String {
             let charset = part.contentType?.charset ?? .usASCII
             guard charset == .utf8 || charset == .usASCII else { throw .unsupported(field) }
-            return String(decoding: try content(of: part), as: UTF8.self)
+            return String(decoding: [Byte](part.content).map(\.bitPattern), as: UTF8.self)
         }
     }
 #endif

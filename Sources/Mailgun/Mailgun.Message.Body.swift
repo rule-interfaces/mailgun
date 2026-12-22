@@ -98,3 +98,6 @@ extension HTTP.Body {
         .init(.init())
     }
 }
+
+extension Mailgun.Message.Body: Swift.Equatable {}
+extension Mailgun.Message.Body: Swift.Hashable {}

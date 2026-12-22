@@ -21,12 +21,4 @@ extension Mailgun.Suppressions.Pivot {
     public static var previous: Self { Self(rawValue: "previous") }
 }
 
-extension Mailgun.Suppressions.Pivot: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
-    public var description: String { rawValue }
-}
-
 extension Mailgun.Suppressions.Pivot: JSON.Coded, Form.Coded {}

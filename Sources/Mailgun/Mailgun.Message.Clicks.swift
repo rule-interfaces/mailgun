@@ -9,12 +9,4 @@ extension Mailgun.Message {
     }
 }
 
-extension Mailgun.Message.Clicks: LosslessStringConvertible {
-    public init?(_ description: String) {
-        self.init(rawValue: description)
-    }
-
-    public var description: String { rawValue }
-}
-
 extension Mailgun.Message.Clicks: JSON.Coded, Form.Coded {}

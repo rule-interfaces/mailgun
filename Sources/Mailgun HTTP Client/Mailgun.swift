@@ -11,7 +11,7 @@
             key: Mailgun.Key,
             region: Mailgun.Region = .us,
             over client: HTTP.Client
-        ) throws(Mailgun.Key.Error) -> HTTP.Client {
+        ) -> HTTP.Client {
             do {
                 return
                     try client
@@ -19,7 +19,7 @@
                     .basic(IETF.RFC.`7617`.Basic(userID: "api", password: key.description))
                     .header(IETF.RFC.`9110`.Field(name: .init(unchecked: "Accept"), value: .init(unchecked: "application/json")))
             } catch {
-                throw Mailgun.Key.Error()
+                preconditionFailure("The user name api holds no colon, and Base64 is a valid field value")
             }
         }
     }

@@ -17,14 +17,6 @@ extension Mailgun.Tag: ExpressibleByStringLiteral {
     }
 }
 
-extension Mailgun.Tag: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
-    public var description: String { rawValue }
-}
-
 extension Mailgun.Tag {
     public static var all: Self { "*" }
 }

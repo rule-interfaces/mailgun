@@ -14,10 +14,6 @@ extension Mailgun.Signature.Key: ExpressibleByStringLiteral {
     }
 }
 
-extension Mailgun.Signature.Key: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
+extension Mailgun.Signature.Key: CustomStringConvertible {
     public var description: String { rawValue }
 }

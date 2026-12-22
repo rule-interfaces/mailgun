@@ -110,10 +110,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Mailgun.Validations` (struct)
 - `Mailgun.Validations.Interface` (protocol)
 
-### Mailgun_HTTP_Client
-
-- `Mailgun.Key.Error` (struct)
-
 ### Mailgun_Test_Support
 
 - `Mailgun.API.Laws` (enum)

@@ -4,7 +4,7 @@
     import HTTP_Client_Interface
     public import Mail
     public import Mailgun
-    public import Mailgun_HTTP_Client
+    import Mailgun_HTTP_Client
 
     extension Mail.Sender {
         public static func mailgun(
@@ -50,8 +50,8 @@
             region: Mailgun.Region = .us,
             client: HTTP.Client,
             pacing: Duration = .milliseconds(200)
-        ) throws(Mailgun.Key.Error) -> Mail.Sender {
-            .mailgun(Mailgun.Messages(over: try Mailgun.client(key: key, region: region, over: client)), domain: domain, pacing: pacing)
+        ) -> Mail.Sender {
+            .mailgun(Mailgun.Messages(over: Mailgun.client(key: key, region: region, over: client)), domain: domain, pacing: pacing)
         }
     }
 #endif

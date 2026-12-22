@@ -8,12 +8,4 @@ extension Mailgun {
     }
 }
 
-extension Mailgun.Setting: LosslessStringConvertible {
-    public init?(_ description: String) {
-        self.init(rawValue: description)
-    }
-
-    public var description: String { rawValue }
-}
-
 extension Mailgun.Setting: JSON.Coded, Form.Coded {}

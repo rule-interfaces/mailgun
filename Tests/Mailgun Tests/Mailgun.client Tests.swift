@@ -34,7 +34,7 @@
                 asked.withLock { $0.append(request) }
                 return await HTTP.answer(request, with: fake)
             }
-            let mailgun = Mailgun.API(over: try Mailgun.client(key: "key-secret", region: .eu, over: network))
+            let mailgun = Mailgun.API(over: Mailgun.client(key: "key-secret", region: .eu, over: network))
             let message = Mailgun.Message(
                 from: try Email.Address("support@example.com"),
                 to: [try Email.Address("person@example.com")],

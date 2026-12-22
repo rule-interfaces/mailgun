@@ -10,12 +10,6 @@ extension Mailgun.Validation {
     }
 }
 
-extension Mailgun.Validation.Result: ExpressibleByStringLiteral {
-    public init(stringLiteral value: String) {
-        self.init(rawValue: value)
-    }
-}
-
 extension Mailgun.Validation.Result {
     public static var deliverable: Self { Self(rawValue: "deliverable") }
 

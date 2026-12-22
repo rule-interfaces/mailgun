@@ -52,3 +52,6 @@ extension Mailgun.Failure.Refusal: Coding {
         buffer.content = text.map(Byte.init(bitPattern:))
     }
 }
+
+extension Mailgun.Failure.Refusal: Swift.Equatable {}
+extension Mailgun.Failure.Refusal: Swift.Hashable {}
