@@ -10,10 +10,10 @@ import IETF_RFC_5322
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
-import MCP
-import MCP_Interface
 import Mailgun
 import Mailgun_Test_Support
+import Model_Context_Protocol_Interface
+import Model_Context_Protocol_Server
 import Testing
 
 extension Mailgun.API {
@@ -179,7 +179,7 @@ extension Mailgun.API.Test.Unit {
 
     @Test
     func `the MCP tools of the root are named by the path to each operation`() {
-        let tools = MCP.Server.Tool.tools(of: Mailgun.API.holding()).map(\.definition.name)
+        let tools = ModelContextProtocol.Server.Tool.tools(of: Mailgun.API.holding()).map(\.definition.name)
 
         #expect(tools.first == "messages_send")
         #expect(tools.contains("suppressions_unsubscribes_retrieve"))

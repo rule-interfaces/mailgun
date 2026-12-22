@@ -50,7 +50,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7617", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
-        .package(url: "https://github.com/rule-codes/mcp", branch: "main", traits: ["Interface"]),
+        .package(url: "https://github.com/rule-codes/model-context-protocol", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/command", branch: "main", traits: ["Interface"]),
     ],
     targets: [
@@ -149,8 +149,8 @@ let package = Package(
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "MCP", package: "mcp"),
-                .product(name: "MCP Interface", package: "mcp"),
+                .product(name: "Model Context Protocol Server", package: "model-context-protocol"),
+                .product(name: "Model Context Protocol Interface", package: "model-context-protocol"),
                 .product(name: "Command", package: "command"),
                 .product(name: "Command Interface", package: "command"),
             ]
