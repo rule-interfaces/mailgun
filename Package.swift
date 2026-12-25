@@ -36,6 +36,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/email", branch: "main", traits: ["JSON", "Form"]),
         .package(url: "https://github.com/rule-codes/mail", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/iana-media-types", branch: "main"),
@@ -92,6 +93,7 @@ let package = Package(
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
