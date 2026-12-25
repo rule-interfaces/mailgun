@@ -40,7 +40,7 @@ extension Mailgun.Forwarded.Fields: Form.Coding {
             text: output.4,
             html: output.6,
             stripped: Mailgun.Forwarded.Stripped(text: output.5, html: output.7),
-            signature: Mailgun.Signature(timestamp: output.8, token: output.9, signature: output.10)
+            signature: Mailgun.Signature(timestamp: Mailgun.Signature.Timestamp(rawValue: output.8), token: output.9, signature: output.10)
         )
     }
 
@@ -49,7 +49,7 @@ extension Mailgun.Forwarded.Fields: Form.Coding {
         try record.serialize(
             (
                 message.recipient, message.sender, message.from, message.subject, message.text, message.stripped.text,
-                message.html, message.stripped.html, message.signature.timestamp, message.signature.token, message.signature.signature
+                message.html, message.stripped.html, message.signature.timestamp.description, message.signature.token, message.signature.signature
             ),
             into: &buffer
         )

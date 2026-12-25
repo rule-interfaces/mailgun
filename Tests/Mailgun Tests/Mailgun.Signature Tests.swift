@@ -16,8 +16,8 @@ extension Mailgun.Signature {
 extension Mailgun.Signature.Test.Unit {
     static let key: Mailgun.Signature.Key = "key-signing"
 
-    static func signed(timestamp: String, token: String) -> Mailgun.Signature {
-        let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: Array((timestamp + token).utf8), key: Array(key.description.utf8))
+    static func signed(timestamp: Mailgun.Signature.Timestamp, token: String) -> Mailgun.Signature {
+        let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: Array((timestamp.description + token).utf8), key: Array(key.description.utf8))
         return Mailgun.Signature(timestamp: timestamp, token: token, signature: code.map(Byte.init(bitPattern:)).hex.encoded())
     }
 
