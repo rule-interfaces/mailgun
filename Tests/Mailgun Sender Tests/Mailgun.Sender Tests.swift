@@ -187,6 +187,80 @@
             #expect(try await Self.failure(letter, answering: 200) == .unsupported(.text))
         }
 
+        static func mixed(_ parts: [IETF.RFC.`2046`.BodyPart]) throws -> Email {
+            try letter(.multipart(try .init(subtype: .mixed, parts: parts, boundary: IETF.RFC.`2046`.Boundary("mixed-boundary"))))
+        }
+
+        static let plain = IETF.RFC.`2046`.BodyPart(headers: .init(contentType: .textPlainUTF8), content: .init("Hello."))
+
+        static func inline(
+            contentID: String,
+            filename: String?,
+            type: IETF.RFC.`2183`.DispositionType = .inline
+        ) throws -> IETF.RFC.`2046`.BodyPart {
+            var headers = IETF.RFC.`2046`.BodyPart.Headers(contentType: try IETF.RFC.`2045`.ContentType("image/png"))
+            headers.contentDisposition = .init(type: type, parameters: .init(filename: try filename.map { try IETF.RFC.`2183`.Filename($0) }))
+            headers.custom = [.contentId: try IETF.RFC.`5322`.Header.Value(contentID)]
+            return .init(headers: headers, content: .init("PICTURE"))
+        }
+
+        @Test(arguments: [("plain", Mail.Undelivered.Field.text), ("html", .html)])
+        func `a second text or HTML part is unsupported and names its field`(subtype: String, field: Mail.Undelivered.Field) async throws {
+            let type = try IETF.RFC.`2045`.ContentType("text/\(subtype); charset=UTF-8")
+            let letter = try Self.mixed([
+                .init(headers: .init(contentType: type), content: .init("FIRSTPART")),
+                .init(headers: .init(contentType: type), content: .init("SECONDPART")),
+            ])
+
+            #expect(try await Self.failure(letter, answering: 200) == .unsupported(field))
+        }
+
+        @Test(arguments: ["X-Note", "x-note"])
+        func `two headers of one name are unsupported`(second: String) async throws {
+            let letter = try Email(
+                to: [Email.Address("person@example.com")],
+                from: Email.Address("support@example.com"),
+                date: Self.date,
+                subject: "Headers",
+                body: .text("Hello.".utf8.map(Byte.init(bitPattern:))),
+                additionalHeaders: [
+                    try IETF.RFC.`5322`.Header.Name("X-Note"): try IETF.RFC.`5322`.Header.Value("first"),
+                    try IETF.RFC.`5322`.Header.Name(second): try IETF.RFC.`5322`.Header.Value("second"),
+                ]
+            )
+
+            #expect(try await Self.failure(letter, answering: 200) == .unsupported(.headers))
+        }
+
+        @Test(arguments: ["logo.png", nil])
+        func `an inline part with a Content-ID is posted inline under that name`(filename: String?) async throws {
+            let seen = Seen()
+
+            try await Self.sender(200, into: seen).send(Self.mixed([Self.plain, Self.inline(contentID: "<logo.png>", filename: filename)]))
+
+            let body = Self.body(try #require(seen.requests.withLock { $0.first }))
+            #expect(body.contains("filename=\"logo.png\"; name=\"inline\""))
+            #expect(body.contains("\r\n\r\nPICTURE\r\n"))
+        }
+
+        @Test
+        func `a Content-ID Mailgun cannot give a file is unsupported`() async throws {
+            let renamed = try Self.mixed([Self.plain, Self.inline(contentID: "<logo@example.com>", filename: "logo.png")])
+            let attached = try Self.mixed([Self.plain, Self.inline(contentID: "<logo.png>", filename: "logo.png", type: .attachment)])
+
+            #expect(try await Self.failure(renamed, answering: 200) == .unsupported(.attachments))
+            #expect(try await Self.failure(attached, answering: 200) == .unsupported(.attachments))
+        }
+
+        @Test
+        func `a header of a part that Mailgun cannot carry is unsupported and names its field`() async throws {
+            var headers = IETF.RFC.`2046`.BodyPart.Headers(contentType: .textPlainUTF8)
+            headers.custom = [.contentId: try IETF.RFC.`5322`.Header.Value("<body>")]
+            let letter = try Self.mixed([.init(headers: headers, content: .init("Hello."))])
+
+            #expect(try await Self.failure(letter, answering: 200) == .unsupported(.text))
+        }
+
         @Test
         func `a client error is refused and a server error is unavailable`() async throws {
             let letter = try Self.letter()

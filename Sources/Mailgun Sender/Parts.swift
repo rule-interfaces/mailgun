@@ -14,7 +14,9 @@
             try parts.read(letter.body)
             guard parts.text != nil || parts.html != nil else { throw .unsupported(.text) }
             var headers: [String: String] = [:]
+            var names: Set<IETF.RFC.`5322`.Header.Name> = []
             for header in letter.additionalHeaders {
+                guard names.insert(header.name).inserted else { throw .unsupported(.headers) }
                 headers[header.name.description] = header.value.description
             }
             if let replyTo = letter.replyTo {
@@ -47,15 +49,25 @@
             switch body {
             case .text(let bytes, let charset):
                 guard charset == .utf8 || charset == .usASCII else { throw .unsupported(.text) }
-                text = String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+                try add(text: String(decoding: bytes.map(\.bitPattern), as: UTF8.self))
 
             case .html(let bytes, let charset):
                 guard charset == .utf8 || charset == .usASCII else { throw .unsupported(.html) }
-                html = String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+                try add(html: String(decoding: bytes.map(\.bitPattern), as: UTF8.self))
 
             case .multipart(let multipart):
                 try read(multipart)
             }
+        }
+
+        mutating func add(text: String) throws(Mail.Undelivered) {
+            guard self.text == nil else { throw .unsupported(.text) }
+            self.text = text
+        }
+
+        mutating func add(html: String) throws(Mail.Undelivered) {
+            guard self.html == nil else { throw .unsupported(.html) }
+            self.html = html
         }
 
         mutating func read(_ multipart: IETF.RFC.`2046`.Multipart) throws(Mail.Undelivered) {
@@ -67,7 +79,24 @@
         mutating func read(_ part: IETF.RFC.`2046`.BodyPart) throws(Mail.Undelivered) {
             let disposition = part.headers.contentDisposition
             let type = part.contentType
-            if let filename = disposition?.filename {
+            var filename = disposition?.filename
+            var identifier: String?
+            for header in part.headers.custom {
+                guard header.name == .contentId, identifier == nil else { throw .unsupported(field(of: part)) }
+                identifier = String(header.value.description.drop { $0 == "<" }.prefix { $0 != ">" })
+            }
+            if let identifier {
+                let field = field(of: part)
+                guard field == .attachments, disposition?.type == .inline, (filename?.value ?? identifier) == identifier else {
+                    throw .unsupported(field)
+                }
+                do throws(IETF.RFC.`2183`.Filename.Error) {
+                    filename = try IETF.RFC.`2183`.Filename(identifier)
+                } catch {
+                    throw .unsupported(.attachments)
+                }
+            }
+            if let filename {
                 var contentType: IETF.RFC.`6838`.MediaType?
                 if let type {
                     do throws(IETF.RFC.`6838`.MediaType.Error) {
@@ -88,8 +117,8 @@
             }
             guard let type else { throw .unsupported(.attachments) }
             switch (type.type.description.lowercased(), type.subtype.description.lowercased()) {
-            case ("text", "plain"): text = try string(of: part, .text)
-            case ("text", "html"): html = try string(of: part, .html)
+            case ("text", "plain"): try add(text: string(of: part, .text))
+            case ("text", "html"): try add(html: string(of: part, .html))
 
             case ("multipart", _):
                 let nested: IETF.RFC.`2046`.Multipart
@@ -101,6 +130,15 @@
                 try read(nested)
 
             default: throw .unsupported(.attachments)
+            }
+        }
+
+        func field(of part: IETF.RFC.`2046`.BodyPart) -> Mail.Undelivered.Field {
+            guard part.headers.contentDisposition?.filename == nil, let type = part.contentType else { return .attachments }
+            switch (type.type.description.lowercased(), type.subtype.description.lowercased()) {
+            case ("text", "plain"): return .text
+            case ("text", "html"): return .html
+            default: return .attachments
             }
         }
 
