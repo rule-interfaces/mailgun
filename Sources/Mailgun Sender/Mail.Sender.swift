@@ -8,22 +8,22 @@
 
     extension Mail.Sender {
         public static func mailgun(
-            _ messages: Mailgun.Messages,
+            _ api: Mailgun.API,
             domain: Domain,
             pacing: Duration = .milliseconds(200)
         ) -> Mail.Sender {
-            .mailgun(messages, domain: domain, pacing: pacing, clock: ContinuousClock())
+            .mailgun(api, domain: domain, pacing: pacing, clock: ContinuousClock())
         }
 
         public static func mailgun(
-            _ messages: Mailgun.Messages,
+            _ api: Mailgun.API,
             domain: Domain,
             pacing: Duration,
             clock: some Clock<Duration>
         ) -> Mail.Sender {
             Mail.Sender(
                 sendLetter: { input throws(Mail.Undelivered) in
-                    try await Mailgun.deliver(input.letter, to: messages, domain: domain)
+                    try await Mailgun.deliver(input.letter, over: api, domain: domain)
                 },
                 sendLetters: { input in
                     var results: [Result<Void, Mail.Undelivered>] = []
@@ -33,7 +33,7 @@
                             do { try await clock.sleep(for: pacing) } catch {}
                         }
                         do throws(Mail.Undelivered) {
-                            try await Mailgun.deliver(letter, to: messages, domain: domain)
+                            try await Mailgun.deliver(letter, over: api, domain: domain)
                             results.append(.success(()))
                         } catch {
                             results.append(.failure(error))
@@ -51,7 +51,7 @@
             client: HTTP.Client,
             pacing: Duration = .milliseconds(200)
         ) -> Mail.Sender {
-            .mailgun(Mailgun.Messages(over: Mailgun.client(key: key, region: region, over: client)), domain: domain, pacing: pacing)
+            .mailgun(Mailgun.API(over: Mailgun.client(key: key, region: region, over: client)), domain: domain, pacing: pacing)
         }
     }
 #endif

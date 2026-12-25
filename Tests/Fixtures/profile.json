@@ -1,0 +1,303 @@
+{
+  "namespace": "Mailgun",
+  "also": [
+    "Tests/Fixtures/validate.yaml"
+  ],
+  "corrections": {
+    "components": {
+      "schemas": {
+        "github.com-mailgun-blackbook-model-Bounce": {
+          "required": [
+            "address"
+          ],
+          "properties": {
+            "created_at": {
+              "type": "string",
+              "allOf": null
+            }
+          }
+        },
+        "github.com-mailgun-blackbook-model-Unsubscribe": {
+          "required": [
+            "address"
+          ],
+          "properties": {
+            "created_at": {
+              "type": "string",
+              "allOf": null
+            }
+          }
+        },
+        "github.com-mailgun-blackbook-model-Complaint": {
+          "required": [
+            "address"
+          ],
+          "properties": {
+            "created_at": {
+              "type": "string",
+              "allOf": null
+            }
+          }
+        },
+        "github.com-mailgun-blackbook-model-Whitelist": {
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "createdAt": {
+              "type": "string",
+              "allOf": null
+            }
+          }
+        },
+        "github.com-mailgun-blackbook-api-suppressionResponse": {
+          "required": [
+            "message"
+          ]
+        },
+        "github.com-mailgun-scaffold-httpapi-paging-PagingResponse": {
+          "required": null
+        },
+        "POST-v3-domain_name-messages-multipart-form-data-RequestBody": {
+          "properties": {
+            "h:X-My-Header": null,
+            "v:my-var": null,
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "x-prefix": "h:"
+            },
+            "variables": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "x-prefix": "v:"
+            }
+          }
+        },
+        "POST-v4-address-validate-bulk-list_id-csv-file-RequestBody": {
+          "required": [
+            "file"
+          ],
+          "properties": {
+            "": null,
+            "file": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        },
+        "POST-v3-domain_name-messages-mime-multipart-form-data-RequestBody": {
+          "properties": {
+            "h:X-My-Header": null,
+            "v:my-var": null,
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "x-prefix": "h:"
+            },
+            "variables": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "x-prefix": "v:"
+            }
+          }
+        }
+      }
+    },
+    "paths": {
+      "/v3/{domain_name}/whitelists": {
+        "post": {
+          "requestBody": {
+            "content": {
+              "application/form-data": null,
+              "multipart/form-data": {
+                "schema": {
+                  "$ref": "#/components/schemas/POST-v3-domainID-whitelists-application-form-data-RequestBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v4/address/validate/bulk/{list_id}": {
+        "post": {
+          "requestBody": {
+            "content": {
+              "csv file": null,
+              "multipart/form-data": {
+                "schema": {
+                  "$ref": "#/components/schemas/POST-v4-address-validate-bulk-list_id-csv-file-RequestBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/{domain_name}/bounces": {
+        "get": {
+          "parameters": [
+            {
+              "name": "domain_name",
+              "in": "path",
+              "description": "Domain to retrieve bounces from",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "description": "Maximum number of records to return (optional, default: 100, max: 1000)",
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "page",
+              "in": "query",
+              "description": "Page direction relative to the above address, can be `next`, `previous` or `last`, if empty, returns the first page",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "term",
+              "in": "query",
+              "description": "Filter records based on addresses that start with the specified substring.",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "/v3/{domain_name}/complaints": {
+        "get": {
+          "parameters": [
+            {
+              "name": "domain_name",
+              "in": "path",
+              "description": "Domain to retrieve complaints from",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "description": "Maximum number of records to return (optional, default: 100, max: 1000)",
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "page",
+              "in": "query",
+              "description": "Page direction relative to the above address, can be `next`, `previous` or `last`, if empty, returns the first page",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "address",
+              "in": "query",
+              "description": "address serving as a \"divider\" between pages",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "term",
+              "in": "query",
+              "description": "Filter records based on addresses that start with the specified substring.",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "/v3/{domain_name}/unsubscribes": {
+        "get": {
+          "parameters": [
+            {
+              "name": "domain_name",
+              "in": "path",
+              "description": "Domain to retrieve unsubscribes from",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "description": "Maximum number of records to return (optional, default: 100, max: 1000)",
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "page",
+              "in": "query",
+              "description": "Page direction relative to the above address, can be `next`, `previous` or `last`, if empty, returns the first page",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "address",
+              "in": "query",
+              "description": "address serving as a \"divider\" between pages",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "term",
+              "in": "query",
+              "description": "Filter records based on addresses that start with the specified substring.",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "operations": {
+    "GET /v3/{domain_name}/bounces": "list",
+    "GET /v3/{domain_name}/complaints": "list",
+    "GET /v3/{domain_name}/unsubscribes": "list",
+    "DELETE /v3/{domain_name}/bounces": "clear",
+    "DELETE /v3/{domain_name}/complaints": "clear",
+    "DELETE /v3/{domain_name}/unsubscribes": "clear"
+  },
+  "types": {
+    "github.com-mailgun-blackbook-model-Bounce": "Bounce",
+    "github.com-mailgun-blackbook-model-Complaint": "Complaint",
+    "github.com-mailgun-blackbook-model-Unsubscribe": "Unsubscribe",
+    "github.com-mailgun-blackbook-api-getBouncesPaginationResponse": "BouncePage",
+    "github.com-mailgun-blackbook-api-getComplaintsPaginationResponse": "ComplaintPage",
+    "github.com-mailgun-blackbook-api-getUnsubscribesPaginationResponse": "UnsubscribePage",
+    "github.com-mailgun-blackbook-api-suppressionResponse": "Removal",
+    "github.com-mailgun-scaffold-httpapi-GenericResponse": "Acknowledgement",
+    "github.com-mailgun-scaffold-httpapi-paging-PagingResponse": "Paging",
+    "github.com-mailgun-influx-httpapi-SendMessageResponse": "Queued",
+    "github.com-mailgun-validations-validation-steps-base-ValidationResponse": "Validation",
+    "github.com-mailgun-validations-validation-engagement-EngagementData": "Engagement"
+  },
+  "oneModule": true
+}

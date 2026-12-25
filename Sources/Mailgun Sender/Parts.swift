@@ -1,5 +1,7 @@
 #if Mail
     import Byte
+    import HTTP
+    import HTTP_Router_Multipart
     public import Mail
     public import Mailgun
     import IETF_RFC_2045
@@ -8,7 +10,7 @@
     import IETF_RFC_5322
     import IETF_RFC_6838
 
-    extension Mailgun.Message {
+    extension Mailgun.API.V3.Request.Messages {
         public init(_ letter: Email) throws(Mail.Undelivered) {
             var parts = Parts()
             try parts.read(letter.body)
@@ -24,15 +26,16 @@
             }
             headers["Date"] = letter.date.description
             self.init(
-                from: letter.from,
-                to: letter.to,
-                cc: letter.cc ?? [],
-                bcc: letter.bcc ?? [],
+                from: letter.from.description,
+                to: letter.to.map(\.description),
                 subject: letter.subject,
+                attachment: parts.attachments,
+                inline: parts.inlines,
+                cc: letter.cc?.map(\.description),
+                bcc: letter.bcc?.map(\.description),
                 text: parts.text,
                 html: parts.html,
-                headers: headers,
-                attachments: parts.attachments
+                headers: headers
             )
         }
     }
@@ -40,7 +43,8 @@
     private struct Parts {
         var text: String?
         var html: String?
-        var attachments: [Mailgun.Attachment] = []
+        var attachments: [HTTP.Body.Multipart.File] = []
+        var inlines: [HTTP.Body.Multipart.File] = []
     }
 
     extension Parts {
@@ -97,7 +101,7 @@
                 }
             }
             if let filename {
-                var contentType: IETF.RFC.`6838`.MediaType?
+                var contentType: HTTP.MediaType?
                 if let type {
                     do throws(IETF.RFC.`6838`.MediaType.Error) {
                         contentType = try IETF.RFC.`6838`.MediaType(type.description)
@@ -105,14 +109,12 @@
                         throw .unsupported(.attachments)
                     }
                 }
-                attachments.append(
-                    Mailgun.Attachment(
-                        filename: filename,
-                        contentType: contentType,
-                        bytes: [Byte](part.content).map(\.bitPattern),
-                        inline: disposition?.type == .inline
-                    )
-                )
+                let file = HTTP.Body.Multipart.File(name: filename.value, type: contentType, content: [Byte](part.content))
+                if disposition?.type == .inline {
+                    inlines.append(file)
+                } else {
+                    attachments.append(file)
+                }
                 return
             }
             guard let type else { throw .unsupported(.attachments) }

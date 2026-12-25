@@ -1,21 +1,13 @@
 import Byte
-import Command
-import Command_Interface
-import Email
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
 import HTTP_Router_Multipart
-import IETF_RFC_2183
-import IETF_RFC_3986
-import IETF_RFC_5322
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
 import Mailgun
 import Mailgun_Test_Support
-import Model_Context_Protocol_Interface
-import Model_Context_Protocol_Server
 import Testing
 
 extension Mailgun.API {
@@ -30,25 +22,17 @@ extension Mailgun.API {
 }
 
 extension Mailgun.API.Test {
-    static func address(_ text: String) throws -> Email.Address {
-        try Email.Address(text)
-    }
-
-    static func domain() throws -> Domain {
-        try Domain("mg.example.com")
-    }
-
-    static func message() throws -> Mailgun.Message {
-        Mailgun.Message(
-            from: try address("Example <support@example.com>"),
-            to: [try address("person@example.com"), try address("other@example.com")],
+    static func message() -> Mailgun.API.V3.Request.Messages {
+        Mailgun.API.V3.Request.Messages(
+            from: "Example <support@example.com>",
+            to: ["person@example.com", "other@example.com"],
             subject: "Welcome",
             text: "Hello.",
             html: "<p>Hello.</p>",
-            tags: ["welcome", "onboarding"],
-            tracking: .disabled,
-            clicks: .html,
-            opens: .enabled,
+            oTag: ["welcome", "onboarding"],
+            oTracking: .no,
+            oTrackingClicks: .htmlonly,
+            oTrackingOpens: .yes,
             headers: ["List-Unsubscribe": "<mailto:unsubscribe@example.com>"],
             variables: ["user": "42"]
         )
@@ -62,6 +46,10 @@ extension Mailgun.API.Test {
         HTTP.Router.Response(status: status, headers: [], content: text.utf8.map(Byte.init(bitPattern:)))
     }
 
+    static func answering(_ text: String, status: IETF.RFC.`9110`.Status = .ok) -> Mailgun.API {
+        Mailgun.API(sending: { _ in Mailgun.API.Test.answer(text, status: status) })
+    }
+
     static func field(_ name: String, _ value: String) -> String {
         "--form-data-boundary\r\nContent-Disposition: form-data; name=\"\(name)\"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n\(value)\r\n"
     }
@@ -69,8 +57,8 @@ extension Mailgun.API.Test {
 
 extension Mailgun.API.Test.Unit {
     @Test
-    func `a send is a POST of the message as form data to the domain's messages, a field for each value`() throws {
-        let call = Mailgun.API.Call.messages(.send(domain: try Mailgun.API.Test.domain(), try Mailgun.API.Test.message()))
+    func `a send is a POST of the message as form data to the domain's messages, headers and variables under their prefixes`() throws {
+        let call = Mailgun.API.Call.v3(.messages(domainName: "mg.example.com", Mailgun.API.Test.message()))
         let request = try Mailgun.API.router.request(for: call)
 
         #expect(try Mailgun.API.router.call(for: request) == call)
@@ -91,8 +79,26 @@ extension Mailgun.API.Test.Unit {
     }
 
     @Test
-    func `a validation is a GET with the address in the query`() throws {
-        let call = Mailgun.API.Call.validations(.validate(try Mailgun.API.Test.address("person+tag@example.com")))
+    func `each attachment and inline file is a part of its own, and they read back in order`() throws {
+        var message = Mailgun.API.Test.message()
+        message.attachment = [
+            .init(name: "one.txt", content: "First.".utf8.map(Byte.init(bitPattern:))),
+            .init(name: "two.txt", content: "Second.".utf8.map(Byte.init(bitPattern:))),
+        ]
+        message.inline = [.init(name: "logo.png", content: "PICTURE".utf8.map(Byte.init(bitPattern:)))]
+        let call = Mailgun.API.Call.v3(.messages(domainName: "mg.example.com", message))
+        let request = try Mailgun.API.router.request(for: call)
+        let body = Mailgun.API.Test.body(request)
+
+        #expect(body.contains("filename=\"one.txt\"; name=\"attachment\""))
+        #expect(body.contains("filename=\"two.txt\"; name=\"attachment\""))
+        #expect(body.contains("filename=\"logo.png\"; name=\"inline\""))
+        #expect(try Mailgun.API.router.call(for: request) == call)
+    }
+
+    @Test
+    func `a validation is a GET under v4 with the address in the query`() throws {
+        let call = Mailgun.API.Call.v4(.address(.validate(.get(.init(address: "person+tag@example.com")))))
         let request = try Mailgun.API.router.request(for: call)
 
         #expect(request.method == .get)
@@ -106,25 +112,22 @@ extension Mailgun.API.Test.Unit {
         let answer = #"""
             {"address":"person@example.com","did_you_mean":null,"engagement":{"engaging":false,"behavior":"disengaged","is_bot":false},
             "is_disposable_address":false,"is_role_address":true,"reason":["mailbox_does_not_exist","no_mx"],"result":"undeliverable",
-            "risk":"very_high","root_address":null,"last_seen":1700000000}
+            "risk":"very_high","root_address":null,"unlisted":1}
             """#
-        let validations = Mailgun.Validations(sending: { _ in Mailgun.API.Test.answer(answer) })
 
-        let validation = try await validations.validate(try Mailgun.API.Test.address("person@example.com"))
+        let validation = try await Mailgun.API.Test.answering(answer).v4.address.validate.get(.init(address: "person@example.com"))
 
-        #expect(validation.result == .undeliverable)
+        #expect(validation.result == "undeliverable")
         #expect(validation.risk == "very_high")
         #expect(validation.isRoleAddress)
         #expect(validation.reason == ["mailbox_does_not_exist", "no_mx"])
-        #expect(validation.engagement == Mailgun.Validation.Engagement(engaging: false, behavior: "disengaged"))
+        #expect(validation.engagement == Mailgun.Engagement(engaging: false, isBot: false, behavior: "disengaged"))
     }
 
     @Test
     func `an address in a suppression's path is one segment, and the call reads back`() throws {
-        let domain = try Mailgun.API.Test.domain()
-        let person = try Mailgun.API.Test.address("person+tag@example.com")
-        let retrieve = Mailgun.API.Call.suppressions(.unsubscribes(.retrieve(domain: domain, address: person)))
-        let delete = Mailgun.API.Call.suppressions(.bounces(.delete(domain: domain, address: person)))
+        let retrieve = Mailgun.API.Call.v3(.unsubscribes(.get(domainName: "mg.example.com", address: "person+tag@example.com")))
+        let delete = Mailgun.API.Call.v3(.bounces(.delete(domainName: "mg.example.com", address: "person+tag@example.com")))
 
         #expect(try Mailgun.API.router.request(for: retrieve).target.reference == "/v3/mg.example.com/unsubscribes/person+tag@example.com")
         #expect(try Mailgun.API.router.request(for: delete).method == .delete)
@@ -133,13 +136,14 @@ extension Mailgun.API.Test.Unit {
     }
 
     @Test
-    func `a list is a GET with its page in the query, and a clear is a DELETE of the whole table`() throws {
-        let domain = try Mailgun.API.Test.domain()
-        let page = Mailgun.Suppressions.Page(limit: 10, page: .next, address: try Mailgun.API.Test.address("a@example.com"))
-        let list = Mailgun.API.Call.suppressions(.complaints(.list(domain: domain, page)))
-        let clear = Mailgun.API.Call.suppressions(.complaints(.clear(domain: domain)))
+    func `a list is a GET with its page in the query, each member optional, and a clear is a DELETE of the whole table`() throws {
+        let page = Mailgun.API.V3.Complaints.Request.ListQuery(limit: 10, page: "next", address: "a@example.com")
+        let list = Mailgun.API.Call.v3(.complaints(.list(domainName: "mg.example.com", page)))
+        let bare = Mailgun.API.Call.v3(.complaints(.list(domainName: "mg.example.com", .init())))
+        let clear = Mailgun.API.Call.v3(.complaints(.clear(domainName: "mg.example.com")))
 
         #expect(try Mailgun.API.router.request(for: list).target.reference == "/v3/mg.example.com/complaints?limit=10&page=next&address=a@example.com")
+        #expect(try Mailgun.API.router.request(for: bare).target.reference == "/v3/mg.example.com/complaints")
         #expect(try Mailgun.API.router.request(for: clear).target.reference == "/v3/mg.example.com/complaints")
         #expect(try Mailgun.API.router.request(for: clear).method == .delete)
         #expect(try Mailgun.API.Laws.reads(list))
@@ -147,10 +151,8 @@ extension Mailgun.API.Test.Unit {
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `unsubscribes are added as a JSON list, and a list reads Mailgun's page with its dates`() async throws {
-        let domain = try Mailgun.API.Test.domain()
-        let person = try Mailgun.API.Test.address("person@example.com")
-        let add = Mailgun.API.Call.suppressions(.unsubscribes(.add(domain: domain, [Mailgun.Unsubscribe(address: person, tags: ["newsletter"])])))
+    func `unsubscribes are added as a JSON list of addresses, and a list reads Mailgun's page with its dates as text`() async throws {
+        let add = Mailgun.API.Call.v3(.unsubscribes(.create(domainName: "mg.example.com", [Mailgun.Unsubscribe(address: "person@example.com", tags: ["newsletter"])])))
         let request = try Mailgun.API.router.request(for: add)
 
         #expect(request.method == .post)
@@ -162,118 +164,81 @@ extension Mailgun.API.Test.Unit {
             "paging":{"first":"https://api.mailgun.net/v3/mg.example.com/unsubscribes?limit=100",
             "next":"https://api.mailgun.net/v3/mg.example.com/unsubscribes?page=next&address=person%40example.com&limit=100"}}
             """#
-        let unsubscribes = Mailgun.Unsubscribes(sending: { _ in Mailgun.API.Test.answer(page) })
 
-        let listed = try await unsubscribes.list(domain: domain, Mailgun.Suppressions.Page())
+        let listed = try await Mailgun.API.Test.answering(page).v3.unsubscribes.list(domainName: "mg.example.com", .init())
 
-        #expect(listed.items == [Mailgun.Unsubscribe(address: person, created: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_319_194_975))])
-        #expect(listed.paging.next?.description.hasSuffix("page=next&address=person%40example.com&limit=100") == true)
+        #expect(listed.items == [Mailgun.Unsubscribe(address: "person@example.com", tags: ["*"], createdAt: "Fri, 21 Oct 2011 11:02:55 GMT")])
+        #expect(listed.paging.next?.hasSuffix("page=next&address=person%40example.com&limit=100") == true)
+        #expect(listed.paging.last == nil)
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `a refusal keeps the status and Mailgun's message`() async throws {
-        let messages = Mailgun.Messages(sending: { _ in Mailgun.API.Test.answer(#"{"message":"Invalid private key"}"#, status: .unauthorized) })
+        let mailgun = Mailgun.API.Test.answering(#"{"message":"Invalid private key"}"#, status: .unauthorized)
 
         await #expect(throws: Mailgun.Failure.refused(Mailgun.Error(message: "Invalid private key"), .unauthorized)) {
-            try await messages.send(domain: try Mailgun.API.Test.domain(), try Mailgun.API.Test.message())
+            _ = try await mailgun.v3.messages(domainName: "mg.example.com", Mailgun.API.Test.message())
         }
-    }
-
-    @Test
-    func `the MCP tools of the root are named by the path to each operation`() {
-        let tools = ModelContextProtocol.Server.Tool.tools(of: Mailgun.API.holding()).map(\.definition.name)
-
-        #expect(tools.first == "messages_send")
-        #expect(tools.contains("suppressions_unsubscribes_retrieve"))
-        #expect(tools.contains("suppressions_complaints_clear"))
-        #expect(tools.last == "validations_validate")
-        #expect(tools.count == 17)
-    }
-
-    @Test
-    func `the subcommands of a contract are named by its operations`() {
-        #expect(Command.Invocation.subcommands(of: Mailgun.Bounces.holding([])).map(\.name) == ["list", "retrieve", "add", "delete", "clear"])
     }
 }
 
 extension Mailgun.API.Test.Integration {
     @Test(.timeLimit(.minutes(1)))
     func `the root built over the served fake keeps each message it was sent`() async throws {
-        let sent = Interface::Interface.Recording<Mailgun.Message>()
+        let sent = Interface::Interface.Recording<Mailgun.API.V3.Request.Messages>()
         let mailgun = Mailgun.API(sending: Mailgun.API.served(.holding(sent: sent)))
 
-        let queued = try await mailgun.messages.send(domain: try Mailgun.API.Test.domain(), try Mailgun.API.Test.message())
+        let queued = try await mailgun.v3.messages(domainName: "mg.example.com", Mailgun.API.Test.message())
 
-        #expect(sent.calls == [try Mailgun.API.Test.message()])
+        #expect(sent.calls == [Mailgun.API.Test.message()])
         #expect(queued.id == "<1@mg.example.com>")
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `the fake refuses a message without a body, with Mailgun's message, and keeps nothing`() async throws {
-        let sent = Interface::Interface.Recording<Mailgun.Message>()
+        let sent = Interface::Interface.Recording<Mailgun.API.V3.Request.Messages>()
         let mailgun = Mailgun.API(sending: Mailgun.API.served(.holding(sent: sent)))
-        var message = try Mailgun.API.Test.message()
+        var message = Mailgun.API.Test.message()
         message.text = nil
         message.html = nil
 
         await #expect(throws: Mailgun.Failure.refused(Mailgun.Error(message: "Need at least one of 'text', 'html' or 'template' parameters specified"), .badRequest)) {
-            try await mailgun.messages.send(domain: try Mailgun.API.Test.domain(), message)
+            _ = try await mailgun.v3.messages(domainName: "mg.example.com", message)
         }
         #expect(sent.calls.isEmpty)
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `each call through the served fake ends as the fake called directly, a refusal included`() async throws {
-        let domain = try Mailgun.API.Test.domain()
-        let person = try Mailgun.API.Test.address("person@example.com")
-        let mailgun = Mailgun.API.holding(
-            unsubscribes: [Mailgun.Unsubscribe(address: person)],
-            validations: [Mailgun.Validation(address: person, result: .deliverable, risk: .low)]
+    func `the served fake answers its tables as the fake does when called directly, a refusal included`() async throws {
+        let held = Mailgun.API.holding(
+            unsubscribes: [Mailgun.Unsubscribe(address: "person@example.com")],
+            validations: [Mailgun.Validation(address: "person@example.com", isDisposableAddress: false, isRoleAddress: false, reason: [], result: "deliverable", risk: "low")]
         )
-        var unwritten = try Mailgun.API.Test.message()
-        unwritten.text = nil
-        unwritten.html = nil
-        let root = Interface::Interface.Path<Mailgun.API, Mailgun.API>.root
-        let suppressions = root.appending(Mailgun.API.Structure.suppressions.self)
+        let served = Mailgun.API(sending: Mailgun.API.served(held))
 
-        #expect(
-            await Mailgun.API.Laws.answers(
-                Mailgun.Messages.Send.self,
-                .init(domain: domain, unwritten),
-                at: root.appending(Mailgun.API.Structure.messages.self),
-                as: mailgun
-            )
-        )
-        #expect(
-            await Mailgun.API.Laws.answers(
-                Mailgun.Unsubscribes.Retrieve.self,
-                .init(domain: domain, address: person),
-                at: suppressions.appending(Mailgun.Suppressions.API.Structure.unsubscribes.self),
-                as: mailgun
-            )
-        )
-        #expect(
-            await Mailgun.API.Laws.answers(
-                Mailgun.Bounces.Retrieve.self,
-                .init(domain: domain, address: person),
-                at: suppressions.appending(Mailgun.Suppressions.API.Structure.bounces.self),
-                as: mailgun
-            )
-        )
-        #expect(
-            await Mailgun.API.Laws.answers(Mailgun.Validations.Validate.self, .init(person), at: root.appending(Mailgun.API.Structure.validations.self), as: mailgun)
-        )
+        let found = try await served.v3.unsubscribes.get(domainName: "mg.example.com", address: "person@example.com")
+        let validation = try await served.v4.address.validate.get(.init(address: "person@example.com"))
+
+        #expect(found == Mailgun.Unsubscribe(address: "person@example.com"))
+        #expect(validation.result == "deliverable")
+        await #expect(throws: Mailgun.Failure.refused(Mailgun.Error(message: "Address not found in bounces table"), .notFound)) {
+            _ = try await served.v3.bounces.get(domainName: "mg.example.com", address: "person@example.com")
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an operation the fake does not hold is unreachable`() async {
+        await #expect(throws: Mailgun.Failure.unreachable) { _ = try await Mailgun.API.holding().v3.ips.get(ip: "192.0.2.1") }
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `the recording double of the root records each call as the root's call`() async throws {
         let recording = Interface::Interface.Recording<Mailgun.API.Call>()
         let mailgun = Mailgun.API(answering: Interface::Interface.Recorded(Mailgun.API.holding(), in: recording))
-        let person = try Mailgun.API.Test.address("person@example.com")
 
-        _ = try await mailgun.validations.validate(person)
+        _ = try await mailgun.v4.address.validate.get(.init(address: "person@example.com"))
 
-        #expect(recording.calls == [.validations(.validate(person))])
+        #expect(recording.calls == [.v4(.address(.validate(.get(.init(address: "person@example.com")))))])
     }
 }
 
@@ -281,96 +246,31 @@ extension Mailgun.API.Test.Unit {
     @Test(.timeLimit(.minutes(1)))
     func `a call that does not arrive is unreachable and an answer that does not read is unreadable`() async throws {
         struct Down: Swift.Error {}
-        let person = try Mailgun.API.Test.address("person@example.com")
-        let down = Mailgun.Validations(sending: { _ in throw Down() })
-        let garbled = Mailgun.Validations(sending: { _ in Mailgun.API.Test.answer("not JSON") })
+        let down = Mailgun.API(sending: { _ in throw Down() })
+        let garbled = Mailgun.API.Test.answering("not JSON")
 
-        await #expect(throws: Mailgun.Failure.unreachable) { try await down.validate(person) }
-        await #expect(throws: Mailgun.Failure.unreadable) { try await garbled.validate(person) }
+        await #expect(throws: Mailgun.Failure.unreachable) { _ = try await down.v4.address.validate.get(.init(address: "a@example.com")) }
+        await #expect(throws: Mailgun.Failure.unreadable) { _ = try await garbled.v4.address.validate.get(.init(address: "a@example.com")) }
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `a bounce reads with its code, error and date, and its removal reads with the address`() async throws {
-        let domain = try Mailgun.API.Test.domain()
-        let person = try Mailgun.API.Test.address("person@example.com")
+    func `a bounce reads with its code, error and date as text, and its removal reads with the address`() async throws {
         let bounce = #"{"address":"person@example.com","code":"550","error":"No such mailbox","created_at":"Fri, 21 Oct 2011 11:02:55 GMT"}"#
         let removal = #"{"address":"person@example.com","message":"Bounced address has been removed"}"#
 
-        let read = try await Mailgun.Bounces(sending: { _ in Mailgun.API.Test.answer(bounce) }).retrieve(domain: domain, address: person)
-        let removed = try await Mailgun.Bounces(sending: { _ in Mailgun.API.Test.answer(removal) }).delete(domain: domain, address: person)
+        let read = try await Mailgun.API.Test.answering(bounce).v3.bounces.get(domainName: "mg.example.com", address: "person@example.com")
+        let removed = try await Mailgun.API.Test.answering(removal).v3.bounces.delete(domainName: "mg.example.com", address: "person@example.com")
 
-        let created = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_319_194_975)
-        #expect(read == Mailgun.Bounce(address: person, code: "550", error: "No such mailbox", created: created))
-        #expect(removed == Mailgun.Acknowledgement(message: "Bounced address has been removed", address: person))
+        #expect(read == Mailgun.Bounce(address: "person@example.com", code: "550", error: "No such mailbox", createdAt: "Fri, 21 Oct 2011 11:02:55 GMT"))
+        #expect(removed == Mailgun.Removal(message: "Bounced address has been removed", address: "person@example.com"))
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `a complaint reads with its date`() async throws {
-        let person = try Mailgun.API.Test.address("person@example.com")
+    func `a complaint reads with its date as text`() async throws {
         let answer = #"{"address":"person@example.com","created_at":"Fri, 21 Oct 2011 11:02:55 GMT"}"#
-        let complaints = Mailgun.Complaints(sending: { _ in Mailgun.API.Test.answer(answer) })
 
-        let read = try await complaints.retrieve(domain: try Mailgun.API.Test.domain(), address: person)
+        let read = try await Mailgun.API.Test.answering(answer).v3.complaints.get(domainName: "mg.example.com", address: "person@example.com")
 
-        #expect(read == Mailgun.Complaint(address: person, created: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_319_194_975)))
-    }
-
-    @Test(
-        .timeLimit(.minutes(1)),
-        arguments: [
-            ("do_not_send", "high", Mailgun.Validation.Result.refused, Mailgun.Validation.Risk.high),
-            ("catch_all", "medium", .catchAll, .medium),
-        ]
-    )
-    func `a validation's result and risk read from Mailgun's words`(
-        _ result: String,
-        _ risk: String,
-        _ expected: Mailgun.Validation.Result,
-        _ danger: Mailgun.Validation.Risk
-    ) async throws {
-        let answer =
-            #"{"address":"person@example.com","is_disposable_address":false,"is_role_address":false,"reason":[],"#
-            + #""result":"\#(result)","risk":"\#(risk)"}"#
-        let validations = Mailgun.Validations(sending: { _ in Mailgun.API.Test.answer(answer) })
-
-        let validation = try await validations.validate(try Mailgun.API.Test.address("person@example.com"))
-
-        #expect(validation.result == expected)
-        #expect(validation.risk == danger)
-    }
-
-    @Test(arguments: [(Mailgun.Suppressions.Pivot.first, "first"), (.last, "last"), (.previous, "previous")])
-    func `a page of a list is asked for by Mailgun's word`(_ pivot: Mailgun.Suppressions.Pivot, _ word: String) throws {
-        let list = Mailgun.API.Call.suppressions(.bounces(.list(domain: try Mailgun.API.Test.domain(), Mailgun.Suppressions.Page(page: pivot))))
-
-        #expect(try Mailgun.API.router.request(for: list).target.reference == "/v3/mg.example.com/bounces?page=\(word)")
-        #expect(try Mailgun.API.Laws.reads(list))
-    }
-
-    @Test
-    func `an attachment given in Base64 is sent as its bytes, and text that is not Base64 is not sent`() throws {
-        let domain = try Mailgun.API.Test.domain()
-        var message = try Mailgun.API.Test.message()
-        message.attachments = [Mailgun.Attachment(filename: try IETF.RFC.`2183`.Filename("note.txt"), base64: "QXR0YWNoZWQu")]
-
-        let request = try Mailgun.API.router.request(for: .messages(.send(domain: domain, message)))
-        #expect(Mailgun.API.Test.body(request).contains("\r\n\r\nAttached.\r\n"))
-
-        message.attachments[0].base64 = "not Base64"
-        #expect(throws: HTTP.Router.Error.self) { try Mailgun.API.router.request(for: .messages(.send(domain: domain, message))) }
-    }
-
-    @Test
-    func `a message is written as form data without its media type, but not read without it`() throws {
-        let body = Mailgun.Message.Body()
-        let message = try Mailgun.API.Test.message()
-        var written: [Byte] = []
-        try body.serialize(message, into: &written)
-        var encoded: [Byte] = []
-        let mediaType = try body.encode(message, into: &encoded)
-
-        #expect(written == encoded)
-        #expect(throws: HTTP.Body.Multipart.Error.boundary) { try body.parse(&written) }
-        #expect(try body.decode(&encoded, as: mediaType) == message)
+        #expect(read == Mailgun.Complaint(address: "person@example.com", createdAt: "Fri, 21 Oct 2011 11:02:55 GMT"))
     }
 }

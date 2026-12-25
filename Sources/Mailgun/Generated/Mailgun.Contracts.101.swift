@@ -1,0 +1,28 @@
+public import HTTP
+public import HTTP_Router_Interface
+public import HTTP_Router_JSON
+import IETF_RFC_9110
+public import Interface
+import JSON
+
+extension Mailgun.API.V1.DkimManagement {
+    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct Domains: Domains.Interface, Sendable {
+        public protocol Interface {
+            var rotation: Mailgun.API.V1.DkimManagement.Domains.Rotation { get }
+            func rotate(name: String) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
+        }
+    }
+}
+
+extension Mailgun.API.V1.DkimManagement.Domains: HTTP.Interface {}
+
+extension Mailgun.API.V1.DkimManagement.Domains.Rotate: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .post
+        "v1/dkim_management/domains"
+        \.name
+        "rotate"
+    }
+}
