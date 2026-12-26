@@ -61,7 +61,7 @@ extension MailgunContracts2.V4.Domains.Webhooks.Delete: HTTP.Operation {
         "v4/domains"
         \.domain
         "webhooks"
-        HTTP.Query.form(MailgunContracts2.V4.Domains.Webhooks.Request.DeleteQuery.self)
+        HTTP.Query.form(MailgunContracts2.V4.Domains.Webhooks.Request.DeleteQuery.self).atLeast(1, "url") { $0.url.count }
     }
 }
 

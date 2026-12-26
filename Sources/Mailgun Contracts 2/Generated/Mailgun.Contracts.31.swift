@@ -194,10 +194,10 @@ extension MailgunContracts2.V1.Analytics.Usage.Metrics.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Filter: Hashable, Sendable, JSON.Coded {
         @Named("AND")
-        public var aND: [Mailgun.GithubComMailgunAnalyticsClientGolangFilterPredicate]
+        public var and: [Mailgun.GithubComMailgunAnalyticsClientGolangFilterPredicate]
 
-        public init(aND: [Mailgun.GithubComMailgunAnalyticsClientGolangFilterPredicate]) {
-            self.aND = aND
+        public init(and: [Mailgun.GithubComMailgunAnalyticsClientGolangFilterPredicate]) {
+            self.and = and
         }
     }
 }

@@ -1,3 +1,4 @@
+public import JSON
 public import Mailgun_Contracts_1
 public import Mailgun_Types
 
@@ -23,7 +24,7 @@ extension Mailgun.Path.V3.ListAddress.Members {
     public func create(
         address: String? = nil,
         name: String? = nil,
-        vars: [String: String]? = nil,
+        vars: Mailgun.Encoded<JSON>? = nil,
         subscribed: Bool? = nil,
         upsert: Bool? = nil
     ) async throws(Mailgun.Failure) -> MailgunContracts1.V3.Lists.Members.Reply.Create {

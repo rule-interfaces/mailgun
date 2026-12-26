@@ -275,10 +275,10 @@ extension MailgunContracts2.V1.Analytics.Logs.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Filter: Hashable, Sendable, JSON.Coded {
         @Named("AND")
-        public var aND: [Mailgun.GithubComMailgunLogsApiPkgApiModelFilterPredicate]
+        public var and: [Mailgun.GithubComMailgunLogsApiPkgApiModelFilterPredicate]
 
-        public init(aND: [Mailgun.GithubComMailgunLogsApiPkgApiModelFilterPredicate]) {
-            self.aND = aND
+        public init(and: [Mailgun.GithubComMailgunLogsApiPkgApiModelFilterPredicate]) {
+            self.and = and
         }
     }
 }

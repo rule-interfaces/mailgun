@@ -114,11 +114,11 @@ extension MailgunContracts1.V3.Lists.Members.Request {
     public struct Create: Hashable, Sendable, HTTP.Body.Multipart.Upload {
         public var address: String?
         public var name: String?
-        public var vars: [String: String]?
+        public var vars: Mailgun.Encoded<JSON>?
         public var subscribed: Bool?
         public var upsert: Bool?
 
-        public init(address: String? = nil, name: String? = nil, vars: [String: String]? = nil, subscribed: Bool? = nil, upsert: Bool? = nil) {
+        public init(address: String? = nil, name: String? = nil, vars: Mailgun.Encoded<JSON>? = nil, subscribed: Bool? = nil, upsert: Bool? = nil) {
             self.address = address
             self.name = name
             self.vars = vars
@@ -132,10 +132,10 @@ extension MailgunContracts1.V3.Lists.Members.Request {
     public struct Replace: Hashable, Sendable, HTTP.Body.Multipart.Upload {
         public var address: String?
         public var name: String?
-        public var vars: [String: String]?
+        public var vars: Mailgun.Encoded<JSON>?
         public var subscribed: Bool?
 
-        public init(address: String? = nil, name: String? = nil, vars: [String: String]? = nil, subscribed: Bool? = nil) {
+        public init(address: String? = nil, name: String? = nil, vars: Mailgun.Encoded<JSON>? = nil, subscribed: Bool? = nil) {
             self.address = address
             self.name = name
             self.vars = vars
@@ -208,6 +208,8 @@ extension MailgunContracts1.V3.Lists.Members.Request.Create {
     public var files: [String: [HTTP.Body.Multipart.File]] {
         [:]
     }
+
+    public static var contentTypes: [String: String] { ["vars": "application/json"] }
 }
 
 extension MailgunContracts1.V3.Lists.Members.Request.Create {
@@ -215,11 +217,11 @@ extension MailgunContracts1.V3.Lists.Members.Request.Create {
     public struct Values: Hashable, Sendable, Form.Coded {
         public var address: String?
         public var name: String?
-        public var vars: [String: String]?
+        public var vars: Mailgun.Encoded<JSON>?
         public var subscribed: Bool?
         public var upsert: Bool?
 
-        public init(address: String? = nil, name: String? = nil, vars: [String: String]? = nil, subscribed: Bool? = nil, upsert: Bool? = nil) {
+        public init(address: String? = nil, name: String? = nil, vars: Mailgun.Encoded<JSON>? = nil, subscribed: Bool? = nil, upsert: Bool? = nil) {
             self.address = address
             self.name = name
             self.vars = vars
@@ -239,6 +241,8 @@ extension MailgunContracts1.V3.Lists.Members.Request.Replace {
     public var files: [String: [HTTP.Body.Multipart.File]] {
         [:]
     }
+
+    public static var contentTypes: [String: String] { ["vars": "application/json"] }
 }
 
 extension MailgunContracts1.V3.Lists.Members.Request.Replace {
@@ -246,10 +250,10 @@ extension MailgunContracts1.V3.Lists.Members.Request.Replace {
     public struct Values: Hashable, Sendable, Form.Coded {
         public var address: String?
         public var name: String?
-        public var vars: [String: String]?
+        public var vars: Mailgun.Encoded<JSON>?
         public var subscribed: Bool?
 
-        public init(address: String? = nil, name: String? = nil, vars: [String: String]? = nil, subscribed: Bool? = nil) {
+        public init(address: String? = nil, name: String? = nil, vars: Mailgun.Encoded<JSON>? = nil, subscribed: Bool? = nil) {
             self.address = address
             self.name = name
             self.vars = vars

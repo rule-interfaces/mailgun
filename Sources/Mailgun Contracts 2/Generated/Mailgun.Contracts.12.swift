@@ -150,6 +150,25 @@ extension MailgunContracts2.V4.Address.Validate.Bulk.Request {
     }
 }
 
+extension MailgunContracts2.V4.Address.Validate.Bulk.Structure {
+    public typealias Offered = Interface::Interface.Offer<
+        Interface::Interface.Cons<
+            MailgunContracts2.V4.Address.Validate.Bulk.GetListId,
+            Interface::Interface.Cons<
+                MailgunContracts2.V4.Address.Validate.Bulk.Delete,
+                Interface::Interface.Cons<
+                    MailgunContracts2.V4.Address.Validate.Bulk.OptionsListId,
+                    Interface::Interface.Cons<
+                        MailgunContracts2.V4.Address.Validate.Bulk.GetHeaders,
+                        Interface::Interface.Cons<MailgunContracts2.V4.Address.Validate.Bulk.OptionsHeaders, Interface::Interface.Empty<MailgunContracts2.V4.Address.Validate.Bulk>>
+                    >
+                >
+            >
+        >,
+        Interface::Interface.Empty<MailgunContracts2.V4.Address.Validate.Bulk>
+    >
+}
+
 extension MailgunContracts2.V4.Address.Validate.Bulk.Request.GetListIdHeaders {
     public static var names: [String] { ["X-Mailgun-Account-Id"] }
     public static var lists: [String] { [] }

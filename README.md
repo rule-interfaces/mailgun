@@ -8,6 +8,7 @@ Class: composition.
 
 - `.package(url: "https://github.com/rule-interfaces/mailgun", branch: "main")`
 - `.product(name: "Mailgun", package: "mailgun")`
+- `.product(name: "Mailgun Arguments", package: "mailgun")`
 - `.product(name: "Mailgun HTTP Client", package: "mailgun")`, which needs `traits: ["HTTPClient"]` on the `.package` line
 - `.product(name: "Mailgun Sender", package: "mailgun")`
 - `.product(name: "Mailgun Test Support", package: "mailgun")`
@@ -15,6 +16,7 @@ Class: composition.
 ## Products
 
 - `Mailgun` (library)
+- `Mailgun Arguments` (library)
 - `Mailgun HTTP Client` (library)
 - `Mailgun Sender` (library)
 - `Mailgun Test Support` (library)
@@ -1076,3 +1078,11 @@ Class: composition.
 
 - `Mailgun.API.Laws.answers(_:_:at:as:)`
 - `Mailgun.API.Laws.reads(_:)`
+
+## Left out
+
+`Mailgun Arguments` offers the generated contract as MCP tools (`ModelContextProtocol.Server.Tool.tools(of:)`) and as subcommands (`Command.Invocation.parse(_:of:name:)`). The arguments of a call are one JSON object: each value in the path under Mailgun's name for it, and `query`, `headers` and `request`. Left out of the tools and subcommands:
+
+- `POST /v3/{domain_name}/messages.mime`, since it takes a file.
+- `POST /v4/address/validate/bulk/{list_id}`, since it takes a file.
+- Attachments and inline files of a sent message: `POST /v3/{domain_name}/messages` is offered without them.

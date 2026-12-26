@@ -137,10 +137,10 @@ extension MailgunContracts2.V2.BounceClassification.Metrics.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Filter: Hashable, Sendable, JSON.Coded {
         @Named("AND")
-        public var aND: [Mailgun.GithubComMailgunBounceClassificationInternalApiFilterPredicate]
+        public var and: [Mailgun.GithubComMailgunBounceClassificationInternalApiFilterPredicate]
 
-        public init(aND: [Mailgun.GithubComMailgunBounceClassificationInternalApiFilterPredicate]) {
-            self.aND = aND
+        public init(and: [Mailgun.GithubComMailgunBounceClassificationInternalApiFilterPredicate]) {
+            self.and = and
         }
     }
 }

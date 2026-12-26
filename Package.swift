@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Mailgun", targets: ["Mailgun"]),
+        .library(name: "Mailgun Arguments", targets: ["Mailgun Arguments"]),
         .library(name: "Mailgun HTTP Client", targets: ["Mailgun HTTP Client"]),
         .library(name: "Mailgun Sender", targets: ["Mailgun Sender"]),
         .library(name: "Mailgun Test Support", targets: ["Mailgun Test Support"]),
@@ -25,14 +26,14 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
-        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Form", "Multipart"]),
+        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Form", "Multipart", "Arguments"]),
         .package(
             url: "https://github.com/rule-codes/http-client",
             branch: "main",
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["IETF_RFC_3339", "IETF_RFC_3986", "IETF_RFC_9562", "Macros"]),
-        .package(url: "https://github.com/rule-codes/form", branch: "main", traits: ["IETF_RFC_3986", "Macros"]),
+        .package(url: "https://github.com/rule-codes/form", branch: "main", traits: ["IETF_RFC_3986", "JSON", "Macros"]),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/email", branch: "main", traits: ["JSON", "Form"]),
@@ -56,6 +57,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-7617", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
+        .package(url: "https://github.com/rule-codes/model-context-protocol", branch: "main", traits: ["Interface"]),
+        .package(url: "https://github.com/rule-codes/command", branch: "main", traits: ["Interface"]),
     ],
     targets: [
         .target(
@@ -149,6 +152,18 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Mailgun Arguments",
+            dependencies: [
+                .target(name: "Mailgun"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Form", package: "form"),
+                .product(name: "Form JSON", package: "form"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router Arguments", package: "http-router"),
+                .product(name: "JSON", package: "json"),
+            ]
+        ),
+        .target(
             name: "Mailgun HTTP Client",
             dependencies: [
                 .target(name: "Mailgun"),
@@ -196,6 +211,7 @@ let package = Package(
             name: "Mailgun Tests",
             dependencies: [
                 .target(name: "Mailgun"),
+                .target(name: "Mailgun Arguments"),
                 .target(name: "Mailgun HTTP Client"),
                 .target(name: "Mailgun Test Support"),
                 .product(name: "Interface", package: "interface"),
@@ -210,6 +226,11 @@ let package = Package(
                 .product(name: "Email", package: "email"),
                 .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "Command", package: "command"),
+                .product(name: "Command Interface", package: "command"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "Model Context Protocol Interface", package: "model-context-protocol"),
+                .product(name: "Model Context Protocol Server", package: "model-context-protocol"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),

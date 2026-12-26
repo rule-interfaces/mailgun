@@ -287,6 +287,70 @@ extension MailgunContracts1.V3.Request {
     }
 }
 
+extension MailgunContracts1.V3.Structure {
+    public typealias Offered = Interface::Interface.Offer<
+        Interface::Interface.Cons<MailgunContracts1.V3.Messages, Interface::Interface.Empty<MailgunContracts1.V3>>,
+        Interface::Interface.Cons<
+            MailgunContracts1.V3.Structure.domains,
+            Interface::Interface.Cons<
+                MailgunContracts1.V3.Structure.ips,
+                Interface::Interface.Cons<
+                    MailgunContracts1.V3.Structure.dynamicPools,
+                    Interface::Interface.Cons<
+                        MailgunContracts1.V3.Structure.ipPools,
+                        Interface::Interface.Cons<
+                            MailgunContracts1.V3.Structure.ipWarmups,
+                            Interface::Interface.Cons<
+                                MailgunContracts1.V3.Structure.envelopes,
+                                Interface::Interface.Cons<
+                                    MailgunContracts1.V3.Structure.events,
+                                    Interface::Interface.Cons<
+                                        MailgunContracts1.V3.Structure.tags,
+                                        Interface::Interface.Cons<
+                                            MailgunContracts1.V3.Structure.tag,
+                                            Interface::Interface.Cons<
+                                                MailgunContracts1.V3.Structure.stats,
+                                                Interface::Interface.Cons<
+                                                    MailgunContracts1.V3.Structure.aggregates,
+                                                    Interface::Interface.Cons<
+                                                        MailgunContracts1.V3.Structure.unsubscribes,
+                                                        Interface::Interface.Cons<
+                                                            MailgunContracts1.V3.Structure.bounces,
+                                                            Interface::Interface.Cons<
+                                                                MailgunContracts1.V3.Structure.complaints,
+                                                                Interface::Interface.Cons<
+                                                                    MailgunContracts1.V3.Structure.whitelists,
+                                                                    Interface::Interface.Cons<
+                                                                        MailgunContracts1.V3.Structure.routes,
+                                                                        Interface::Interface.Cons<
+                                                                            MailgunContracts1.V3.Structure.lists,
+                                                                            Interface::Interface.Cons<
+                                                                                MailgunContracts1.V3.Structure.templates,
+                                                                                Interface::Interface.Cons<
+                                                                                    MailgunContracts1.V3.Structure.forwards,
+                                                                                    Interface::Interface.Cons<MailgunContracts1.V3.Structure.address, Interface::Interface.Empty<MailgunContracts1.V3>>
+                                                                                >
+                                                                            >
+                                                                        >
+                                                                    >
+                                                                >
+                                                            >
+                                                        >
+                                                    >
+                                                >
+                                            >
+                                        >
+                                    >
+                                >
+                            >
+                        >
+                    >
+                >
+            >
+        >
+    >
+}
+
 extension MailgunContracts1.V3.Request.Messages.Values.ODkim {
     public var description: String { rawValue }
 }
@@ -470,6 +534,8 @@ extension MailgunContracts1.V3.Request.Messages {
         if !inline.isEmpty { parts["inline"] = inline }
         return parts
     }
+
+    public static var contentTypes: [String: String] { ["headers": "application/json", "variables": "application/json"] }
 }
 
 extension MailgunContracts1.V3.Request.Messages {
@@ -782,6 +848,8 @@ extension MailgunContracts1.V3.Request.MessagesMime {
         parts["message"] = [message]
         return parts
     }
+
+    public static var contentTypes: [String: String] { ["headers": "application/json", "variables": "application/json"] }
 }
 
 extension MailgunContracts1.V3.Request.MessagesMime {

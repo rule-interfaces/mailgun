@@ -1,5 +1,6 @@
 {
   "namespace": "Mailgun",
+  "arguments": true,
   "also": [
     "Tests/Fixtures/validate.yaml"
   ],

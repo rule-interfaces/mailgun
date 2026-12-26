@@ -1,3 +1,4 @@
+public import JSON
 public import Mailgun_Contracts_1
 public import Mailgun_Types
 
@@ -19,7 +20,7 @@ extension Mailgun.Path.V3.ListAddress.MemberAddress {
     public func replace(
         address: String? = nil,
         name: String? = nil,
-        vars: [String: String]? = nil,
+        vars: Mailgun.Encoded<JSON>? = nil,
         subscribed: Bool? = nil
     ) async throws(Mailgun.Failure) -> MailgunContracts1.V3.Lists.Members.Reply.Replace {
         try await self.contract.v3.lists.members.replace(

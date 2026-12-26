@@ -1,4 +1,6 @@
 import Byte
+import Command
+import Command_Interface
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
@@ -6,8 +8,12 @@ import HTTP_Router_Multipart
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
+import JSON
 import Mailgun
+import Mailgun_Arguments
 import Mailgun_Test_Support
+import Model_Context_Protocol_Interface
+import Model_Context_Protocol_Server
 import Testing
 
 @Suite
@@ -264,5 +270,77 @@ extension `Mailgun.API Tests` {
         let read = try await `Mailgun.API Tests`.answering(answer).v3.complaints.get(domainName: "mg.example.com", address: "person@example.com")
 
         #expect(read == Mailgun.Complaint(address: "person@example.com", createdAt: "Fri, 21 Oct 2011 11:02:55 GMT"))
+    }
+}
+
+extension `Mailgun.API Tests` {
+    actor Wire {
+        var sent: [HTTP.Router.Request] = []
+
+        func add(_ request: HTTP.Router.Request) {
+            sent.append(request)
+        }
+    }
+
+    static func mailgun(answering text: String, on wire: Wire) -> Mailgun.API {
+        Mailgun.API(sending: { request in
+            await wire.add(request)
+            return `Mailgun.API Tests`.answer(text)
+        })
+    }
+
+    static let arguments = #"{"domain_name":"mg.example.com","request":{"from":"support@example.com","to":["person@example.com"],"subject":"Welcome","text":"Hello."}}"#
+
+    static let validation = #"{"address":"person@example.com","is_disposable_address":false,"is_role_address":false,"reason":[],"result":"deliverable","risk":"low"}"#
+}
+
+extension `Mailgun.API Tests` {
+    @Test
+    func `the generated contract is offered as MCP tools, without the two calls that need a file`() {
+        let api = Mailgun.API(sending: { _ in throw CancellationError() })
+        let names = ModelContextProtocol.Server.Tool.tools(of: api).map(\.definition.name)
+
+        #expect(names.count == 291)
+        #expect(Set(names).count == names.count)
+        #expect(names.contains("v3_messages"))
+        #expect(names.contains("v4_address_validate_get"))
+        #expect(!names.contains { $0.lowercased().contains("mime") })
+    }
+
+    @Test
+    func `the generated contract is offered as subcommands, one for each version`() {
+        let api = Mailgun.API(sending: { _ in throw CancellationError() })
+
+        #expect(Command.Invocation.subcommands(of: api).map(\.name).sorted() == ["v1", "v2", "v3", "v4", "v5"])
+    }
+
+    @Test
+    func `a tool reads the arguments of a call with a form and sends it`() async throws {
+        let wire = Wire()
+        let api = Self.mailgun(answering: #"{"id":"<1@mg.example.com>","message":"Queued. Thank you."}"#, on: wire)
+        let tool = try #require(ModelContextProtocol.Server.Tool.tools(of: api).first { $0.definition.name == "v3_messages" })
+
+        let result = await tool.call(try JSON.parse(Self.arguments))
+
+        let request = try #require(await wire.sent.first)
+        #expect(request.method == .post)
+        #expect(request.target.reference == "/v3/mg.example.com/messages")
+        #expect(Self.body(request).contains("name=\"subject\""))
+        #expect(Self.body(request).contains("\r\n\r\nWelcome\r\n"))
+        #expect(result.structuredContent != nil)
+    }
+
+    @Test
+    func `a subcommand reads the arguments of a call with a query and sends it`() async throws {
+        let wire = Wire()
+        let api = Self.mailgun(answering: Self.validation, on: wire)
+        let arguments = ["v4", "address", "validate", "get", "--query", #"{"address":"person@example.com"}"#]
+
+        let answer = try await Command.Invocation.parse(arguments, of: api, name: "mailgun").run()
+
+        let request = try #require(await wire.sent.first)
+        #expect(request.method == .get)
+        #expect(request.target.reference == "/v4/address/validate?address=person@example.com")
+        #expect(try JSON.parse(answer) == (try JSON.parse(Self.validation)))
     }
 }

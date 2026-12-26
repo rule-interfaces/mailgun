@@ -318,14 +318,14 @@ extension MailgunContracts1.V3.Lists.Request.MembersJsonQuery.Members {
     public static var fields: Mailgun.Choices<Self> {
         .init(
             read: { (node: Form.Node) throws(Form.Error) in
-                if let value = Mailgun.read(String.fields, node) { return .text(value) }
                 if let value = Mailgun.read(Form.Repeated(Mailgun.ListMemberRequestForm.fields), node) { return .list(value) }
+                if let value = Mailgun.read(String.fields, node) { return .text(value) }
                 throw .shape(path: [], expected: "one of 2 forms")
             },
             write: { (value: Self, node: inout Form.Node) throws(Form.Error) in
                 switch value {
-                case .text(let value): try String.fields.serialize(value, into: &node)
                 case .list(let value): try Form.Repeated(Mailgun.ListMemberRequestForm.fields).serialize(value, into: &node)
+                case .text(let value): try String.fields.serialize(value, into: &node)
                 }
             }
         )
