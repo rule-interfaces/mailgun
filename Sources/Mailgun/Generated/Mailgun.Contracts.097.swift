@@ -75,8 +75,7 @@ extension Mailgun.API.V1.Dkim.Keys.Request {
         public var values: Values { .init(page: page, limit: limit, signingDomain: signingDomain, selector: selector) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -117,8 +116,7 @@ extension Mailgun.API.V1.Dkim.Keys.Request {
         public var values: Values { .init(signingDomain: signingDomain, selector: selector, bits: bits, pem: pem) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

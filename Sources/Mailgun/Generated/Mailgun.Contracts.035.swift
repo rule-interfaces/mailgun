@@ -62,8 +62,7 @@ extension Mailgun.API.V3.IpPools.Delegate.Request {
         public var values: Values { .init(subaccountId: subaccountId) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -92,8 +91,7 @@ extension Mailgun.API.V3.IpPools.Delegate.Request {
         public var values: Values { .init(subaccountId: subaccountId) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

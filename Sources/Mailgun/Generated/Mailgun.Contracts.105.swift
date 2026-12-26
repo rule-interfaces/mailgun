@@ -61,8 +61,7 @@ extension Mailgun.API.V1.DynamicPools.Domains.Override.Request {
         public var values: Values { .init(pool: pool) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

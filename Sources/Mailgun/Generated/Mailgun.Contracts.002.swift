@@ -104,8 +104,7 @@ extension Mailgun.API.V3.Domains.Webhooks.Request {
         public var values: Values { .init(id: id, url: url) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -136,8 +135,7 @@ extension Mailgun.API.V3.Domains.Webhooks.Request {
         public var values: Values { .init(url: url) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

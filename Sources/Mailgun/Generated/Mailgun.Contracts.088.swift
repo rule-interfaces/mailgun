@@ -134,8 +134,7 @@ extension Mailgun.API.V4.Templates.Versions.Request {
         public var values: Values { .init(template: template, tag: tag, comment: comment, active: active, headers: headers) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -178,8 +177,7 @@ extension Mailgun.API.V4.Templates.Versions.Request {
         public var values: Values { .init(template: template, comment: comment, active: active, headers: headers) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

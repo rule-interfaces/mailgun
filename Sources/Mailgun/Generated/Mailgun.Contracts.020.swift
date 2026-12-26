@@ -122,8 +122,7 @@ extension Mailgun.API.V3.Domains.Credentials.Request {
         public var values: Values { .init(login: login, mailbox: mailbox, system: system, password: password) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -158,8 +157,7 @@ extension Mailgun.API.V3.Domains.Credentials.Request {
         public var values: Values { .init(password: password) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

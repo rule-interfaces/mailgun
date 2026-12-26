@@ -110,8 +110,7 @@ extension Mailgun.API.V3.IpPools.Request {
         public var values: Values { .init(description: description, name: name, ip: ip) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -154,8 +153,7 @@ extension Mailgun.API.V3.IpPools.Request {
         public var values: Values { .init(addIp: addIp, description: description, linkDomain: linkDomain, name: name, removeIp: removeIp, unlinkDomain: unlinkDomain) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

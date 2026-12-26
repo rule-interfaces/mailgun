@@ -80,8 +80,7 @@ extension Mailgun.API.V2.IpWhitelist.Request {
         public var values: Values { .init(address: address, description: description) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -114,8 +113,7 @@ extension Mailgun.API.V2.IpWhitelist.Request {
         public var values: Values { .init(address: address, description: description) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

@@ -117,8 +117,7 @@ extension Mailgun.API.V1.Webhooks.Request {
         public var values: Values { .init(eventTypes: eventTypes, url: url, description: description, excludeSubaccounts: excludeSubaccounts) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -172,8 +171,7 @@ extension Mailgun.API.V1.Webhooks.Request {
         public var values: Values { .init(eventTypes: eventTypes, url: url, description: description, excludeSubaccounts: excludeSubaccounts) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

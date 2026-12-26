@@ -50,8 +50,7 @@ extension Mailgun.API.V3.Complaints.Import.Request {
         public var values: Values { .init(file: file) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

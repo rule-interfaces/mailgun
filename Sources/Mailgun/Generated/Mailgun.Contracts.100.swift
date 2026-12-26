@@ -52,8 +52,7 @@ extension Mailgun.API.V1.DkimManagement.Domains.Rotation.Request {
         public var values: Values { .init(rotationEnabled: rotationEnabled, rotationInterval: rotationInterval) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

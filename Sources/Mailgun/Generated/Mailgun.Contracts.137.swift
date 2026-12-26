@@ -115,8 +115,7 @@ extension Mailgun.API.V1.Keys.Request {
         public var values: Values { .init(role: role, domainName: domainName, kind: kind, description: description, expiration: expiration, userId: userId, userName: userName, email: email) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

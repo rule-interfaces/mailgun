@@ -72,8 +72,7 @@ extension Mailgun.API.V3.DynamicPools.Request {
         public var values: Values { .init(addIp: addIp, removeIp: removeIp) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

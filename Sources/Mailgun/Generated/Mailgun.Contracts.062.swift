@@ -131,8 +131,7 @@ extension Mailgun.API.V3.Lists.Members.Request {
         public var values: Values { .init(address: address, name: name, vars: vars, subscribed: subscribed, upsert: upsert) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
@@ -175,8 +174,7 @@ extension Mailgun.API.V3.Lists.Members.Request {
         public var values: Values { .init(address: address, name: name, vars: vars, subscribed: subscribed) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

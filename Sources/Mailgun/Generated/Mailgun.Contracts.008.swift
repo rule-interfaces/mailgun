@@ -50,8 +50,7 @@ extension Mailgun.API.V3.Domains.DkimSelector.Request {
         public var values: Values { .init(dkimSelector: dkimSelector) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)

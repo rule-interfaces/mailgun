@@ -90,8 +90,7 @@ extension Mailgun.API.V3.Ips.RequestValues {
         public var values: Values { .init(ipBand: ipBand) }
 
         public var files: [String: [HTTP.Body.Multipart.File]] {
-            let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-            return parts
+            [:]
         }
 
         @Form(keys: .snake, arrays: .repeated)
