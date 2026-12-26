@@ -46,6 +46,10 @@
             String(decoding: (request.content ?? []).map(\.bitPattern), as: UTF8.self)
         }
 
+        static func field(_ name: String, _ value: String) -> String {
+            "--form-data-boundary\r\nContent-Disposition: form-data; name=\"\(name)\"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n\(value)\r\n"
+        }
+
         static let date = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200)
 
         static func letter(subject: String = "Code: 1234") throws -> Email {
@@ -68,11 +72,13 @@
             let request = try #require(seen.requests.withLock { $0.first })
             #expect(request.method == .post)
             #expect(request.target.reference == "https://api.mailgun.net/v3/mg.example.com/messages")
-            let body = Self.body(request)
-            #expect(body.contains("name=\"from\"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nsupport@example.com\r\n"))
-            #expect(body.contains("name=\"html\"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n<p>Hello.</p>\r\n"))
-            #expect(body.contains("name=\"h:Date\""))
-            #expect(body.contains(Self.date.description))
+            let field = Self.field
+            #expect(
+                Self.body(request)
+                    == field("from", "support@example.com") + field("to", "person@example.com") + field("subject", "Code: 1234")
+                    + field("text", "Hello.") + field("html", "<p>Hello.</p>") + field("h:Date", "Fri, 01 Jan 2021 00:00:00 +0000")
+                    + "--form-data-boundary--\r\n"
+            )
         }
 
         @Test
@@ -124,10 +130,11 @@
 
             let bodies = seen.requests.withLock { $0.map(Self.body) }
             #expect(bodies.count == 2)
-            #expect(bodies[0].contains("\r\n\r\n<p>Hello.</p>\r\n"))
-            #expect(!bodies[0].contains("name=\"text\""))
-            #expect(bodies[1].contains("\r\n\r\nHello.\r\n"))
-            #expect(!bodies[1].contains("name=\"html\""))
+            let field = Self.field
+            let head = field("from", "support@example.com") + field("to", "person@example.com") + field("subject", "Body")
+            let tail = field("h:Date", "Fri, 01 Jan 2021 00:00:00 +0000") + "--form-data-boundary--\r\n"
+            #expect(bodies[0] == head + field("html", "<p>Hello.</p>") + tail)
+            #expect(bodies[1] == head + field("text", "Hello.") + tail)
         }
 
         @Test
@@ -147,8 +154,13 @@
             try await Self.sender(200, into: seen).send(Self.letter(.multipart(multipart)))
 
             let body = Self.body(try #require(seen.requests.withLock { $0.first }))
-            #expect(body.contains("\r\n\r\nHello.\r\n"))
-            #expect(body.contains("\r\n\r\n<p>Hello.</p>\r\n"))
+            let field = Self.field
+            #expect(
+                body
+                    == field("from", "support@example.com") + field("to", "person@example.com") + field("subject", "Body")
+                    + field("text", "Hello.") + field("html", "<p>Hello.</p>") + field("h:Date", "Fri, 01 Jan 2021 00:00:00 +0000")
+                    + "--form-data-boundary--\r\n"
+            )
         }
 
         @Test
