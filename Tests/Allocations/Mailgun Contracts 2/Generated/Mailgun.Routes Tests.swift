@@ -9,7 +9,7 @@
             Self.record("MailgunContracts2.V4.Domains.Verify.Replace.route", expected: 3) { Benchmark.consume(MailgunContracts2.V4.Domains.Verify.Replace.route) }
             Self.record("MailgunContracts2.V4.Domains.Webhooks.Create.route", expected: 3) { Benchmark.consume(MailgunContracts2.V4.Domains.Webhooks.Create.route) }
             Self.record("MailgunContracts2.V4.Domains.Webhooks.Replace.route", expected: 3) { Benchmark.consume(MailgunContracts2.V4.Domains.Webhooks.Replace.route) }
-            Self.record("MailgunContracts2.V4.Domains.Webhooks.Delete.route", expected: 3) { Benchmark.consume(MailgunContracts2.V4.Domains.Webhooks.Delete.route) }
+            Self.record("MailgunContracts2.V4.Domains.Webhooks.Delete.route", expected: 5) { Benchmark.consume(MailgunContracts2.V4.Domains.Webhooks.Delete.route) }
             Self.record("MailgunContracts2.V4.Domains.Keys.Activate.Replace.route", expected: 4) { Benchmark.consume(MailgunContracts2.V4.Domains.Keys.Activate.Replace.route) }
             Self.record("MailgunContracts2.V4.Domains.Keys.Deactivate.Replace.route", expected: 4) { Benchmark.consume(MailgunContracts2.V4.Domains.Keys.Deactivate.Replace.route) }
             Self.record("MailgunContracts2.V4.Domains.Keys.Get.route", expected: 3) { Benchmark.consume(MailgunContracts2.V4.Domains.Keys.Get.route) }

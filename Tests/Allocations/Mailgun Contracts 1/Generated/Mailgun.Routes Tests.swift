@@ -90,25 +90,25 @@
             Self.record("MailgunContracts1.V3.Aggregates.Devices.Get.route", expected: 3) { Benchmark.consume(MailgunContracts1.V3.Aggregates.Devices.Get.route) }
             Self.record("MailgunContracts1.V3.Aggregates.Countries.Get.route", expected: 3) { Benchmark.consume(MailgunContracts1.V3.Aggregates.Countries.Get.route) }
             Self.record("MailgunContracts1.V3.Unsubscribes.Import.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Unsubscribes.Import.Create.route) }
-            Self.record("MailgunContracts1.V3.Unsubscribes.Get.route", expected: 12) { Benchmark.consume(MailgunContracts1.V3.Unsubscribes.Get.route) }
+            Self.record("MailgunContracts1.V3.Unsubscribes.Get.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Unsubscribes.Get.route) }
             Self.record("MailgunContracts1.V3.Unsubscribes.Delete.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Unsubscribes.Delete.route) }
             Self.record("MailgunContracts1.V3.Unsubscribes.List.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Unsubscribes.List.route) }
             Self.record("MailgunContracts1.V3.Unsubscribes.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Unsubscribes.Create.route) }
             Self.record("MailgunContracts1.V3.Unsubscribes.Clear.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Unsubscribes.Clear.route) }
             Self.record("MailgunContracts1.V3.Bounces.Import.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Bounces.Import.Create.route) }
-            Self.record("MailgunContracts1.V3.Bounces.Get.route", expected: 12) { Benchmark.consume(MailgunContracts1.V3.Bounces.Get.route) }
+            Self.record("MailgunContracts1.V3.Bounces.Get.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Bounces.Get.route) }
             Self.record("MailgunContracts1.V3.Bounces.Delete.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Bounces.Delete.route) }
             Self.record("MailgunContracts1.V3.Bounces.List.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Bounces.List.route) }
             Self.record("MailgunContracts1.V3.Bounces.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Bounces.Create.route) }
             Self.record("MailgunContracts1.V3.Bounces.Clear.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Bounces.Clear.route) }
             Self.record("MailgunContracts1.V3.Complaints.Import.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Complaints.Import.Create.route) }
-            Self.record("MailgunContracts1.V3.Complaints.Get.route", expected: 12) { Benchmark.consume(MailgunContracts1.V3.Complaints.Get.route) }
+            Self.record("MailgunContracts1.V3.Complaints.Get.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Complaints.Get.route) }
             Self.record("MailgunContracts1.V3.Complaints.Delete.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Complaints.Delete.route) }
             Self.record("MailgunContracts1.V3.Complaints.List.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Complaints.List.route) }
             Self.record("MailgunContracts1.V3.Complaints.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Complaints.Create.route) }
             Self.record("MailgunContracts1.V3.Complaints.Clear.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Complaints.Clear.route) }
             Self.record("MailgunContracts1.V3.Whitelists.Import.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Whitelists.Import.Create.route) }
-            Self.record("MailgunContracts1.V3.Whitelists.GetDomainNameValue.route", expected: 12) { Benchmark.consume(MailgunContracts1.V3.Whitelists.GetDomainNameValue.route) }
+            Self.record("MailgunContracts1.V3.Whitelists.GetDomainNameValue.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Whitelists.GetDomainNameValue.route) }
             Self.record("MailgunContracts1.V3.Whitelists.DeleteDomainNameValue.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Whitelists.DeleteDomainNameValue.route) }
         }
 
@@ -155,7 +155,7 @@
             Self.record("MailgunContracts1.V3.Templates.GetDomainNameQuery.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Templates.GetDomainNameQuery.route) }
             Self.record("MailgunContracts1.V3.Templates.Create.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Templates.Create.route) }
             Self.record("MailgunContracts1.V3.Templates.DeleteDomainName.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Templates.DeleteDomainName.route) }
-            Self.record("MailgunContracts1.V3.Templates.GetDomainNameTemplateName.route", expected: 12) { Benchmark.consume(MailgunContracts1.V3.Templates.GetDomainNameTemplateName.route) }
+            Self.record("MailgunContracts1.V3.Templates.GetDomainNameTemplateName.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Templates.GetDomainNameTemplateName.route) }
             Self.record("MailgunContracts1.V3.Templates.Replace.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Templates.Replace.route) }
             Self.record("MailgunContracts1.V3.Templates.DeleteDomainNameTemplateName.route", expected: 4) { Benchmark.consume(MailgunContracts1.V3.Templates.DeleteDomainNameTemplateName.route) }
             Self.record("MailgunContracts1.V3.Forwards.GetId.route", expected: 2) { Benchmark.consume(MailgunContracts1.V3.Forwards.GetId.route) }
