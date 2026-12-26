@@ -1,58 +1,42 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.DynamicPools {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct History: History.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: Mailgun.API.V1.DynamicPools.History.Request.GetQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunBandersnatchApiListHistoryResponse
-        }
+extension Mailgun.Path.V3.Item.Template {
+    public struct Versions: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
+        package let templateName: String
     }
 }
 
-extension Mailgun.API.V1.DynamicPools.History: HTTP.Interface {}
+extension Mailgun.Path.V3.Item.Template {
+    public var versions: Mailgun.Path.V3.Item.Template.Versions { .init(contract: contract, domainName: domainName, templateName: templateName) }
+}
 
-extension Mailgun.API.V1.DynamicPools.History.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/dynamic_pools/history"
-        HTTP.Query.form(Mailgun.API.V1.DynamicPools.History.Request.GetQuery.self)
+extension Mailgun.Path.V3.Item.Template.Versions {
+    public func get(
+        page: MailgunContracts1.V3.Templates.Versions.Request.GetDomainNameTemplateNameQuery.Page? = nil,
+        limit: Int64? = nil,
+        p: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiGetVersionsPageResponse {
+        try await self.contract.v3.templates.versions.get(
+            domainName: self.domainName,
+            templateName: self.templateName,
+            MailgunContracts1.V3.Templates.Versions.Request.GetDomainNameTemplateNameQuery(page: page, limit: limit, p: p)
+        )
     }
-}
 
-extension Mailgun.API.V1.DynamicPools.History {
-    public enum Request {}
-}
-
-extension Mailgun.API.V1.DynamicPools.History.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        @Named("Limit")
-        public var limit: Int64?
-        public var includeSubaccounts: Bool?
-        public var domain: String?
-        public var before: String?
-        public var after: String?
-        public var movedTo: String?
-        public var movedFrom: String?
-
-        public init(limit: Int64? = nil, includeSubaccounts: Bool? = nil, domain: String? = nil, before: String? = nil, after: String? = nil, movedTo: String? = nil, movedFrom: String? = nil) {
-            self.limit = limit
-            self.includeSubaccounts = includeSubaccounts
-            self.domain = domain
-            self.before = before
-            self.after = after
-            self.movedTo = movedTo
-            self.movedFrom = movedFrom
-        }
+    public func create(
+        template: String,
+        tag: String,
+        comment: String? = nil,
+        active: String? = nil,
+        headers: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiCreateTemplateOrVersionResponse {
+        try await self.contract.v3.templates.versions.create(
+            domainName: self.domainName,
+            templateName: self.templateName,
+            MailgunContracts1.V3.Templates.Versions.Request.Create(template: template, tag: tag, comment: comment, active: active, headers: headers)
+        )
     }
 }

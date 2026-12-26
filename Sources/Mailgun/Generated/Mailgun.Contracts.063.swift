@@ -1,44 +1,11 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Lists {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Pages: Pages.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: Mailgun.API.V3.Lists.Pages.Request.GetQuery) async throws(Mailgun.Failure) -> Mailgun.PaginateMailingListResponse
-        }
+extension Mailgun.Path.V3 {
+    public struct Stats: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Lists.Pages: HTTP.Interface {}
-
-extension Mailgun.API.V3.Lists.Pages.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/lists/pages"
-        HTTP.Query.form(Mailgun.API.V3.Lists.Pages.Request.GetQuery.self)
-    }
-}
-
-extension Mailgun.API.V3.Lists.Pages {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Lists.Pages.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-
-        public init(limit: Int64? = nil) {
-            self.limit = limit
-        }
-    }
+extension Mailgun.Path.V3 {
+    public var stats: Mailgun.Path.V3.Stats { .init(contract: contract) }
 }

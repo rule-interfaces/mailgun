@@ -1,52 +1,18 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Templates {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Copy: Copy.Interface, Sendable {
-        public protocol Interface {
-            func replace(
-                domainName: String,
-                templateName: String,
-                _ request: Mailgun.API.V3.Templates.Copy.Request.Replace
-            ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiTemplateCopyResponse
-        }
+extension Mailgun.Path.V3.Routes {
+    public struct Match: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Templates.Copy: HTTP.Interface {}
-
-extension Mailgun.API.V3.Templates.Copy.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v3"
-        \.domainName
-        "templates"
-        \.templateName
-        "copy"
-        HTTP.Body.json(Mailgun.API.V3.Templates.Copy.Request.Replace.self)
-    }
+extension Mailgun.Path.V3.Routes {
+    public var match: Mailgun.Path.V3.Routes.Match { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Templates.Copy {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Templates.Copy.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Replace: Hashable, Sendable, JSON.Coded {
-        public var requests: [Mailgun.GithubComMailgunTempleHttpapiTemplateCopyRequest]
-        public var sourceVersions: [String]?
-
-        public init(requests: [Mailgun.GithubComMailgunTempleHttpapiTemplateCopyRequest], sourceVersions: [String]? = nil) {
-            self.requests = requests
-            self.sourceVersions = sourceVersions
-        }
+extension Mailgun.Path.V3.Routes.Match {
+    public func get(address: String) async throws(Mailgun.Failure) -> MailgunContracts1.V3.Routes.Match.Reply.Get {
+        try await self.contract.v3.routes.match.get(MailgunContracts1.V3.Routes.Match.Request.GetQuery(address: address))
     }
 }

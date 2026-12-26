@@ -1,84 +1,17 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Ips {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Domains: Domains.Interface, Sendable {
-        public protocol Interface {
-            func list(ip: String, _ query: Mailgun.API.V3.Ips.Domains.Request.ListQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiAccountDomainsResponse
-            func create(ip: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiStartSagaResponse
-            func delete(ip: String, _ query: Mailgun.API.V3.Ips.Domains.Request.DeleteQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiStartSagaResponse
-        }
+extension Mailgun.Path.V3.Domains {
+    public struct ItemStep2: Sendable {
+        package let contract: MailgunContracts.API
+        package let name: String
     }
 }
 
-extension Mailgun.API.V3.Ips.Domains: HTTP.Interface {}
-
-extension Mailgun.API.V3.Ips.Domains.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/ips"
-        \.ip
-        "domains"
-        HTTP.Query.form(Mailgun.API.V3.Ips.Domains.Request.ListQuery.self)
-    }
+extension Mailgun.Path.V3.Domains {
+    public func callAsFunction(_ name: String) -> Mailgun.Path.V3.Domains.ItemStep2 { .init(contract: contract, name: name) }
 }
 
-extension Mailgun.API.V3.Ips.Domains.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3/ips"
-        \.ip
-        "domains"
-    }
-}
-
-extension Mailgun.API.V3.Ips.Domains.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v3/ips"
-        \.ip
-        "domains"
-        HTTP.Query.form(Mailgun.API.V3.Ips.Domains.Request.DeleteQuery.self)
-    }
-}
-
-extension Mailgun.API.V3.Ips.Domains {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Ips.Domains.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64
-        public var search: String
-        public var skip: Int64
-
-        public init(limit: Int64, search: String, skip: Int64) {
-            self.limit = limit
-            self.search = search
-            self.skip = skip
-        }
-    }
-}
-
-extension Mailgun.API.V3.Ips.Domains.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct DeleteQuery: Hashable, Sendable, Form.Coded {
-        public var alternative: String
-
-        public init(alternative: String) {
-            self.alternative = alternative
-        }
-    }
+extension Mailgun.Path.V3.Domains.ItemStep2 {
+    public func delete() async throws(Mailgun.Failure) -> Mailgun.Acknowledgement { try await self.contract.v3.domains.delete(name: self.name) }
 }

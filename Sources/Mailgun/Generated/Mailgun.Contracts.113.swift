@@ -1,25 +1,23 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Analytics.Tags {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Limits: Limits.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTagsApiPkgApiModelTagLimitCountResponse
-        }
+extension Mailgun.Path.V3.Item.Template {
+    public struct NewTemplate: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
+        package let templateName: String
+        package let newTemplateName: String
     }
 }
 
-extension Mailgun.API.V1.Analytics.Tags.Limits: HTTP.Interface {}
+extension Mailgun.Path.V3.Item.Template {
+    public func newTemplate(_ newTemplateName: String) -> Mailgun.Path.V3.Item.Template.NewTemplate {
+        .init(contract: contract, domainName: domainName, templateName: templateName, newTemplateName: newTemplateName)
+    }
+}
 
-extension Mailgun.API.V1.Analytics.Tags.Limits.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/analytics/tags/limits"
+extension Mailgun.Path.V3.Item.Template.NewTemplate {
+    public func replace() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiUpdateOrDeleteTemplateOrVersionResponse {
+        try await self.contract.v3.templates.rename.replace(domainName: self.domainName, templateName: self.templateName, newTemplateName: self.newTemplateName)
     }
 }

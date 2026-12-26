@@ -1,14 +1,11 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Alerts.Settings {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Webhooks: Webhooks.Interface, Sendable {
-        public protocol Interface {
-            var signingKey: Mailgun.API.V1.Alerts.Settings.Webhooks.SigningKey { get }
-        }
+extension Mailgun.Path {
+    public struct V4: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V1.Alerts.Settings.Webhooks: HTTP.Interface {}
+extension Mailgun.Path {
+    public var v4: Mailgun.Path.V4 { .init(contract: contract) }
+}

@@ -1,73 +1,36 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API.V5.Accounts.Subaccounts {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Features: Features.Interface, Sendable {
-        public protocol Interface {
-            func replace(
-                subaccountId: String,
-                _ request: Mailgun.API.V5.Accounts.Subaccounts.Features.Request.Replace
-            ) async throws(Mailgun.Failure) -> Mailgun.API.V5.Accounts.Subaccounts.Features.Reply.Replace
-        }
+extension Mailgun.Path.V4.Template {
+    public struct Versions: Sendable {
+        package let contract: MailgunContracts.API
+        package let templateName: String
     }
 }
 
-extension Mailgun.API.V5.Accounts.Subaccounts.Features: HTTP.Interface {}
+extension Mailgun.Path.V4.Template {
+    public var versions: Mailgun.Path.V4.Template.Versions { .init(contract: contract, templateName: templateName) }
+}
 
-extension Mailgun.API.V5.Accounts.Subaccounts.Features.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v5/accounts/subaccounts"
-        \.subaccountId
-        "features"
-        HTTP.Body.form(Mailgun.API.V5.Accounts.Subaccounts.Features.Request.Replace.self)
+extension Mailgun.Path.V4.Template.Versions {
+    public func get(
+        page: MailgunContracts2.V4.Templates.Versions.Request.GetTemplateNameQuery.Page? = nil,
+        limit: Int64? = nil,
+        p: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiGetVersionsPageResponse {
+        try await self.contract.v4.templates.versions.get(templateName: self.templateName, MailgunContracts2.V4.Templates.Versions.Request.GetTemplateNameQuery(page: page, limit: limit, p: p))
     }
-}
 
-extension Mailgun.API.V5.Accounts.Subaccounts.Features {
-    public enum Request {}
-}
-
-extension Mailgun.API.V5.Accounts.Subaccounts.Features.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct Replace: Hashable, Sendable, Form.Coded {
-        public var emailPreview: String?
-        public var inboxPlacement: String?
-        public var sending: String?
-        public var validations: String?
-        public var validationsBulk: String?
-
-        public init(emailPreview: String? = nil, inboxPlacement: String? = nil, sending: String? = nil, validations: String? = nil, validationsBulk: String? = nil) {
-            self.emailPreview = emailPreview
-            self.inboxPlacement = inboxPlacement
-            self.sending = sending
-            self.validations = validations
-            self.validationsBulk = validationsBulk
-        }
-    }
-}
-
-extension Mailgun.API.V5.Accounts.Subaccounts.Features {
-    public enum Reply {}
-}
-
-extension Mailgun.API.V5.Accounts.Subaccounts.Features.Reply {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Replace: Hashable, Sendable, JSON.Coded {
-        public var features: JSON?
-
-        public init(features: JSON? = nil) {
-            self.features = features
-        }
+    public func create(
+        template: String,
+        tag: String,
+        comment: String? = nil,
+        active: String? = nil,
+        headers: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiCreateTemplateOrVersionResponse {
+        try await self.contract.v4.templates.versions.create(
+            templateName: self.templateName,
+            MailgunContracts2.V4.Templates.Versions.Request.Create(template: template, tag: tag, comment: comment, active: active, headers: headers)
+        )
     }
 }

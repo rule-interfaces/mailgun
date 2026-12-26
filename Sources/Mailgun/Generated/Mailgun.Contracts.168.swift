@@ -1,17 +1,40 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct V2: V2.Interface, Sendable {
-        public protocol Interface {
-            var x509: Mailgun.API.V2.X509 { get }
-            var thresholds: Mailgun.API.V2.Thresholds { get }
-            var ipWhitelist: Mailgun.API.V2.IpWhitelist { get }
-            var bounceClassification: Mailgun.API.V2.BounceClassification { get }
-        }
+extension Mailgun.Path.V1.Analytics {
+    public struct Metrics: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V2: HTTP.Interface {}
+extension Mailgun.Path.V1.Analytics {
+    public var metrics: Mailgun.Path.V1.Analytics.Metrics { .init(contract: contract) }
+}
+
+extension Mailgun.Path.V1.Analytics.Metrics {
+    public func create(
+        start: String? = nil,
+        end: String? = nil,
+        resolution: String? = nil,
+        duration: String? = nil,
+        dimensions: [MailgunContracts2.V1.Analytics.Metrics.Request.Create.Dimensions]? = nil,
+        metrics: [String]? = nil,
+        filter: MailgunContracts2.V1.Analytics.Metrics.Request.Create.Filter? = nil,
+        includeSubaccounts: Bool? = nil,
+        includeAggregates: Bool? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunAnalyticsInternalApiRegularMetricsResponse {
+        try await self.contract.v1.analytics.metrics.create(
+            MailgunContracts2.V1.Analytics.Metrics.Request.Create(
+                start: start,
+                end: end,
+                resolution: resolution,
+                duration: duration,
+                dimensions: dimensions,
+                metrics: metrics,
+                filter: filter,
+                includeSubaccounts: includeSubaccounts,
+                includeAggregates: includeAggregates
+            )
+        )
+    }
+}

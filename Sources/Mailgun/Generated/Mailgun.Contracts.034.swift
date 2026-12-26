@@ -1,40 +1,20 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.IpPools {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Ips: Ips.Interface, Sendable {
-        public protocol Interface {
-            func replace(poolId: String, ip: String) async throws(Mailgun.Failure) -> String
-            func delete(poolId: String, ip: String) async throws(Mailgun.Failure) -> String
-        }
+extension Mailgun.Path.V3.Domains.ItemStep2.Ips {
+    public struct Item: Sendable {
+        package let contract: MailgunContracts.API
+        package let name: String
+        package let ip: String
     }
 }
 
-extension Mailgun.API.V3.IpPools.Ips: HTTP.Interface {}
-
-extension Mailgun.API.V3.IpPools.Ips.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v3/ip_pools"
-        \.poolId
-        "ips"
-        \.ip
-    }
+extension Mailgun.Path.V3.Domains.ItemStep2.Ips {
+    public func callAsFunction(_ ip: String) -> Mailgun.Path.V3.Domains.ItemStep2.Ips.Item { .init(contract: contract, name: name, ip: ip) }
 }
 
-extension Mailgun.API.V3.IpPools.Ips.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v3/ip_pools"
-        \.poolId
-        "ips"
-        \.ip
+extension Mailgun.Path.V3.Domains.ItemStep2.Ips.Item {
+    public func delete(ip: String? = nil, poolId: String? = nil) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
+        try await self.contract.v3.domains.ips.delete(name: self.name, ip: self.ip, MailgunContracts1.V3.Domains.Ips.Request.DeleteQuery(ip: ip, poolId: poolId))
     }
 }

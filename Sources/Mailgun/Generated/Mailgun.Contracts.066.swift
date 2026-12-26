@@ -1,57 +1,28 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Templates.Versions {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Copy: Copy.Interface, Sendable {
-        public protocol Interface {
-            func replace(
-                domainName: String,
-                templateName: String,
-                versionName: String,
-                newVersionName: String,
-                _ query: Mailgun.API.V3.Templates.Versions.Copy.Request.ReplaceQuery
-            ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiVersionCopyResponse
-        }
+extension Mailgun.Path.V3.Stats {
+    public struct Filter: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Templates.Versions.Copy: HTTP.Interface {}
-
-extension Mailgun.API.V3.Templates.Versions.Copy.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v3"
-        \.domainName
-        "templates"
-        \.templateName
-        "versions"
-        \.versionName
-        "copy"
-        \.newVersionName
-        HTTP.Query.form(Mailgun.API.V3.Templates.Versions.Copy.Request.ReplaceQuery.self)
-    }
+extension Mailgun.Path.V3.Stats {
+    public var filter: Mailgun.Path.V3.Stats.Filter { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Templates.Versions.Copy {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Templates.Versions.Copy.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ReplaceQuery: Hashable, Sendable, Form.Coded {
-        public var comment: String?
-
-        public init(comment: String? = nil) {
-            self.comment = comment
-        }
+extension Mailgun.Path.V3.Stats.Filter {
+    public func get(
+        event: String,
+        start: String? = nil,
+        end: String? = nil,
+        resolution: String? = nil,
+        duration: String? = nil,
+        filter: String? = nil,
+        group: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiStatsResponse {
+        try await self.contract.v3.stats.filter.get(
+            MailgunContracts1.V3.Stats.Filter.Request.GetQuery(event: event, start: start, end: end, resolution: resolution, duration: duration, filter: filter, group: group)
+        )
     }
 }

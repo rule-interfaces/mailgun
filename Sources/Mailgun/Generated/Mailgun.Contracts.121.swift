@@ -1,25 +1,12 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Alerts {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Events: Events.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunAlertsInternalApiListAlertsEventsResp
-        }
+extension Mailgun.Path.V3.ItemStep {
+    public struct Aggregates: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V1.Alerts.Events: HTTP.Interface {}
-
-extension Mailgun.API.V1.Alerts.Events.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/alerts/events"
-    }
+extension Mailgun.Path.V3.ItemStep {
+    public var aggregates: Mailgun.Path.V3.ItemStep.Aggregates { .init(contract: contract, domain: domain) }
 }

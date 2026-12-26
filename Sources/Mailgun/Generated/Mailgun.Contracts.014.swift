@@ -1,44 +1,24 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Domains.All.DynamicPools {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Enroll: Enroll.Interface, Sendable {
-        public protocol Interface {
-            func create(_ query: Mailgun.API.V3.Domains.All.DynamicPools.Enroll.Request.CreateQuery) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.Domains.Item {
+    public struct StorageKey: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
+        package let storageKey: String
     }
 }
 
-extension Mailgun.API.V3.Domains.All.DynamicPools.Enroll: HTTP.Interface {}
+extension Mailgun.Path.V3.Domains.Item {
+    public func storageKey(_ storageKey: String) -> Mailgun.Path.V3.Domains.Item.StorageKey { .init(contract: contract, domainName: domainName, storageKey: storageKey) }
+}
 
-extension Mailgun.API.V3.Domains.All.DynamicPools.Enroll.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3/domains/all/dynamic_pools/enroll"
-        HTTP.Query.form(Mailgun.API.V3.Domains.All.DynamicPools.Enroll.Request.CreateQuery.self)
+extension Mailgun.Path.V3.Domains.Item.StorageKey {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunInfluxHttpapiGetMessageResponseBasicExample {
+        try await self.contract.v3.domains.messages.get(domainName: self.domainName, storageKey: self.storageKey)
     }
-}
 
-extension Mailgun.API.V3.Domains.All.DynamicPools.Enroll {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Domains.All.DynamicPools.Enroll.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct CreateQuery: Hashable, Sendable, Form.Coded {
-        public var includeSubaccounts: Bool
-
-        public init(includeSubaccounts: Bool) {
-            self.includeSubaccounts = includeSubaccounts
-        }
+    public func update(to: String) async throws(Mailgun.Failure) -> Mailgun.Queued {
+        try await self.contract.v3.domains.messages.update(domainName: self.domainName, storageKey: self.storageKey, MailgunContracts1.V3.Domains.Messages.Request.Update(to: to))
     }
 }

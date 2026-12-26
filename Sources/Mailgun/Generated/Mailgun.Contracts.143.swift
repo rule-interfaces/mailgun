@@ -1,14 +1,20 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API.V5.Accounts.Subaccounts.Limit {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Custom: Custom.Interface, Sendable {
-        public protocol Interface {
-            var monthly: Mailgun.API.V5.Accounts.Subaccounts.Limit.Custom.Monthly { get }
-        }
+extension Mailgun.Path.V4.Authority.Selector {
+    public struct Deactivate: Sendable {
+        package let contract: MailgunContracts.API
+        package let authorityName: String
+        package let selector: String
     }
 }
 
-extension Mailgun.API.V5.Accounts.Subaccounts.Limit.Custom: HTTP.Interface {}
+extension Mailgun.Path.V4.Authority.Selector {
+    public var deactivate: Mailgun.Path.V4.Authority.Selector.Deactivate { .init(contract: contract, authorityName: authorityName, selector: selector) }
+}
+
+extension Mailgun.Path.V4.Authority.Selector.Deactivate {
+    public func replace() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiUpdateDomainKeyResp {
+        try await self.contract.v4.domains.keys.deactivate.replace(authorityName: self.authorityName, selector: self.selector)
+    }
+}

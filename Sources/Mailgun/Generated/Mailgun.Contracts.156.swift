@@ -1,14 +1,11 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import Mailgun_Types
 
-extension Mailgun.API.V5 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Sandbox: Sandbox.Interface, Sendable {
-        public protocol Interface {
-            var authRecipients: Mailgun.API.V5.Sandbox.AuthRecipients { get }
-        }
+extension Mailgun.Path.V1 {
+    public struct DkimManagement: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V5.Sandbox: HTTP.Interface {}
+extension Mailgun.Path.V1 {
+    public var dkimManagement: Mailgun.Path.V1.DkimManagement { .init(contract: contract) }
+}

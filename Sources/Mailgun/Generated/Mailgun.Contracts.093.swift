@@ -1,65 +1,25 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V4.Address.Validate {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Preview: Preview.Interface, Sendable {
-        public protocol Interface {
-            func get(listId: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsModelsPreview
-            func update(listId: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsApiPreviewPostResponse
-            func replace(listId: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsApiPreviewPostResponse
-            func delete(listId: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsApiPreviewPostResponse
-            func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsApiListPreviewResponse
-        }
+extension Mailgun.Path.V3.Item {
+    public struct Unsubscribes: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
     }
 }
 
-extension Mailgun.API.V4.Address.Validate.Preview: HTTP.Interface {}
-
-extension Mailgun.API.V4.Address.Validate.Preview.GetListId: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v4/address/validate/preview"
-        \.listId
-    }
+extension Mailgun.Path.V3.Item {
+    public var unsubscribes: Mailgun.Path.V3.Item.Unsubscribes { .init(contract: contract, domainName: domainName) }
 }
 
-extension Mailgun.API.V4.Address.Validate.Preview.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v4/address/validate/preview"
-        \.listId
+extension Mailgun.Path.V3.Item.Unsubscribes {
+    public func list(limit: Int64? = nil, page: String? = nil, address: String? = nil, term: String? = nil) async throws(Mailgun.Failure) -> Mailgun.UnsubscribePage {
+        try await self.contract.v3.unsubscribes.list(domainName: self.domainName, MailgunContracts1.V3.Unsubscribes.Request.ListQuery(limit: limit, page: page, address: address, term: term))
     }
-}
 
-extension Mailgun.API.V4.Address.Validate.Preview.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v4/address/validate/preview"
-        \.listId
+    public func create(_ request: [Mailgun.Unsubscribe]) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
+        try await self.contract.v3.unsubscribes.create(domainName: self.domainName, request)
     }
-}
 
-extension Mailgun.API.V4.Address.Validate.Preview.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v4/address/validate/preview"
-        \.listId
-    }
-}
-
-extension Mailgun.API.V4.Address.Validate.Preview.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v4/address/validate/preview"
-    }
+    public func clear() async throws(Mailgun.Failure) -> Mailgun.Acknowledgement { try await self.contract.v3.unsubscribes.clear(domainName: self.domainName) }
 }

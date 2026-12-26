@@ -1,29 +1,22 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Address {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Platform: Platform.Interface, Sendable {
-        public protocol Interface {
-            var threshold: Mailgun.API.V3.Address.Platform.Threshold { get }
-        }
+extension Mailgun.Path.V3.Address {
+    public struct Parse: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Address.Platform: HTTP.Interface {}
-
-extension Mailgun.API.V3 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Address: Address.Interface, Sendable {
-        public protocol Interface {
-            var validate: Mailgun.API.V3.Address.Validate { get }
-            var `private`: Mailgun.API.V3.Address.Private { get }
-            var parse: Mailgun.API.V3.Address.Parse { get }
-            var `public`: Mailgun.API.V3.Address.Public { get }
-            var platform: Mailgun.API.V3.Address.Platform { get }
-        }
-    }
+extension Mailgun.Path.V3.Address {
+    public var parse: Mailgun.Path.V3.Address.Parse { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Address: HTTP.Interface {}
+extension Mailgun.Path.V3.Address.Parse {
+    public func get(addresses: String, syntaxOnly: Bool? = nil) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3ParseResponse {
+        try await self.contract.v3.address.parse.get(MailgunContracts1.V3.Address.Parse.Request.GetQuery(addresses: addresses, syntaxOnly: syntaxOnly))
+    }
+
+    public func create(addresses: String, syntaxOnly: Bool? = nil) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3ParseResponse {
+        try await self.contract.v3.address.parse.create(MailgunContracts1.V3.Address.Parse.Request.CreateQuery(addresses: addresses, syntaxOnly: syntaxOnly))
+    }
+}

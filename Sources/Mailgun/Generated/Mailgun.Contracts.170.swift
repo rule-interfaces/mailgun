@@ -1,12 +1,40 @@
-extension Mailgun {
-    public struct Path: Sendable {
-        let contract: Mailgun.API
-        public var v3: Mailgun.Path.V3 { .init(contract: contract) }
-        public var v4: Mailgun.Path.V4 { .init(contract: contract) }
-        public var v1: Mailgun.Path.V1 { .init(contract: contract) }
-        public var v5: Mailgun.Path.V5 { .init(contract: contract) }
-        public var v2: Mailgun.Path.V2 { .init(contract: contract) }
+public import Mailgun_Contracts_2
+public import Mailgun_Types
 
-        public init(_ api: Mailgun.API) { contract = api }
+extension Mailgun.Path.V1.Analytics.Usage {
+    public struct Metrics: Sendable {
+        package let contract: MailgunContracts.API
+    }
+}
+
+extension Mailgun.Path.V1.Analytics.Usage {
+    public var metrics: Mailgun.Path.V1.Analytics.Usage.Metrics { .init(contract: contract) }
+}
+
+extension Mailgun.Path.V1.Analytics.Usage.Metrics {
+    public func create(
+        start: String? = nil,
+        end: String? = nil,
+        resolution: String? = nil,
+        duration: String? = nil,
+        dimensions: [MailgunContracts2.V1.Analytics.Usage.Metrics.Request.Create.Dimensions]? = nil,
+        metrics: [MailgunContracts2.V1.Analytics.Usage.Metrics.Request.Create.Metrics]? = nil,
+        filter: MailgunContracts2.V1.Analytics.Usage.Metrics.Request.Create.Filter? = nil,
+        includeSubaccounts: Bool? = nil,
+        includeAggregates: Bool? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunAnalyticsInternalApiUsageMetricsResponse {
+        try await self.contract.v1.analytics.usage.metrics.create(
+            MailgunContracts2.V1.Analytics.Usage.Metrics.Request.Create(
+                start: start,
+                end: end,
+                resolution: resolution,
+                duration: duration,
+                dimensions: dimensions,
+                metrics: metrics,
+                filter: filter,
+                includeSubaccounts: includeSubaccounts,
+                includeAggregates: includeAggregates
+            )
+        )
     }
 }

@@ -1,27 +1,16 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V4.Domains {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Verify: Verify.Interface, Sendable {
-        public protocol Interface {
-            func replace(name: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiVerifyDomainResponse
-        }
+extension Mailgun.Path.V3.Address.Public {
+    public struct Threshold: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V4.Domains.Verify: HTTP.Interface {}
+extension Mailgun.Path.V3.Address.Public {
+    public var threshold: Mailgun.Path.V3.Address.Public.Threshold { .init(contract: contract) }
+}
 
-extension Mailgun.API.V4.Domains.Verify.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v4/domains"
-        \.name
-        "verify"
-    }
+extension Mailgun.Path.V3.Address.Public.Threshold {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsApiGetThresholdResp { try await self.contract.v3.address.`public`.threshold.get() }
 }

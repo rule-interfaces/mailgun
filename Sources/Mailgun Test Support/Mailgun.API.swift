@@ -148,22 +148,3 @@ extension Mailgun.API {
         )
     }
 }
-
-extension Mailgun.Failure: Interface::Interface.Unimplemented.Carrier {
-    public static func unimplemented(_: Interface::Interface.Unimplemented.Error) -> Self { .unreachable }
-}
-
-extension Mailgun.Failure {
-    fileprivate static func missing(_ table: String) -> Self {
-        .refused(Mailgun.Error(message: "Address not found in \(table) table"), .notFound)
-    }
-}
-
-extension Mailgun {
-    fileprivate static func limit(_ asked: Int64?) -> Int { max(0, Int(asked ?? 100)) }
-
-    fileprivate static func added(_ count: Int, to table: String) throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
-        guard count > 0 else { throw .refused(Mailgun.Error(message: "No addresses given"), .badRequest) }
-        return Mailgun.Acknowledgement(message: "\(count) addresses have been added to the \(table) table")
-    }
-}

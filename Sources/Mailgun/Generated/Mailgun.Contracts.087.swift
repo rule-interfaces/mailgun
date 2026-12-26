@@ -1,54 +1,35 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V4.Templates.Versions {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Copy: Copy.Interface, Sendable {
-        public protocol Interface {
-            func replace(
-                templateName: String,
-                versionName: String,
-                newVersionName: String,
-                _ query: Mailgun.API.V4.Templates.Versions.Copy.Request.ReplaceQuery
-            ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiVersionCopyResponse
-        }
+extension Mailgun.Path.V3.ListAddress {
+    public struct MemberAddress: Sendable {
+        package let contract: MailgunContracts.API
+        package let listAddress: String
+        package let memberAddress: String
     }
 }
 
-extension Mailgun.API.V4.Templates.Versions.Copy: HTTP.Interface {}
+extension Mailgun.Path.V3.ListAddress {
+    public func memberAddress(_ memberAddress: String) -> Mailgun.Path.V3.ListAddress.MemberAddress { .init(contract: contract, listAddress: listAddress, memberAddress: memberAddress) }
+}
 
-extension Mailgun.API.V4.Templates.Versions.Copy.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v4/templates"
-        \.templateName
-        "versions"
-        \.versionName
-        "copy"
-        \.newVersionName
-        HTTP.Query.form(Mailgun.API.V4.Templates.Versions.Copy.Request.ReplaceQuery.self)
+extension Mailgun.Path.V3.ListAddress.MemberAddress {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.ListMemberResponse { try await self.contract.v3.lists.members.get(listAddress: self.listAddress, memberAddress: self.memberAddress) }
+
+    public func replace(
+        address: String? = nil,
+        name: String? = nil,
+        vars: [String: String]? = nil,
+        subscribed: Bool? = nil
+    ) async throws(Mailgun.Failure) -> MailgunContracts1.V3.Lists.Members.Reply.Replace {
+        try await self.contract.v3.lists.members.replace(
+            listAddress: self.listAddress,
+            memberAddress: self.memberAddress,
+            MailgunContracts1.V3.Lists.Members.Request.Replace(address: address, name: name, vars: vars, subscribed: subscribed)
+        )
     }
-}
 
-extension Mailgun.API.V4.Templates.Versions.Copy {
-    public enum Request {}
-}
-
-extension Mailgun.API.V4.Templates.Versions.Copy.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ReplaceQuery: Hashable, Sendable, Form.Coded {
-        public var comment: String?
-
-        public init(comment: String? = nil) {
-            self.comment = comment
-        }
+    public func delete() async throws(Mailgun.Failure) -> MailgunContracts1.V3.Lists.Members.Reply.Delete {
+        try await self.contract.v3.lists.members.delete(listAddress: self.listAddress, memberAddress: self.memberAddress)
     }
 }

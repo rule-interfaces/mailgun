@@ -1,36 +1,26 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Ips {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Details: Details.Interface, Sendable {
-        public protocol Interface {
-            var all: Mailgun.API.V3.Ips.Details.All { get }
-        }
+extension Mailgun.Path.V3.Domains.ItemStep2.Tracking {
+    public struct Unsubscribe: Sendable {
+        package let contract: MailgunContracts.API
+        package let name: String
     }
 }
 
-extension Mailgun.API.V3.Ips.Details: HTTP.Interface {}
-
-extension Mailgun.API.V3.Ips {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Subaccounts: Subaccounts.Interface, Sendable {
-        public protocol Interface {
-            func update() async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
-    }
+extension Mailgun.Path.V3.Domains.ItemStep2.Tracking {
+    public var unsubscribe: Mailgun.Path.V3.Domains.ItemStep2.Tracking.Unsubscribe { .init(contract: contract, name: name) }
 }
 
-extension Mailgun.API.V3.Ips.Subaccounts: HTTP.Interface {}
-
-extension Mailgun.API.V3.Ips.Subaccounts.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .patch
-        "v3/ips/subaccounts"
+extension Mailgun.Path.V3.Domains.ItemStep2.Tracking.Unsubscribe {
+    public func replace(
+        active: Bool? = nil,
+        htmlFooter: String? = nil,
+        textFooter: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiUpdateDomainTrackingUnsubscribeResp {
+        try await self.contract.v3.domains.tracking.unsubscribe.replace(
+            name: self.name,
+            MailgunContracts1.V3.Domains.Tracking.Unsubscribe.Request.Replace(active: active, htmlFooter: htmlFooter, textFooter: textFooter)
+        )
     }
 }

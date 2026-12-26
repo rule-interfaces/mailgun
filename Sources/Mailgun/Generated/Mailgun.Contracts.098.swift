@@ -1,14 +1,20 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Dkim: Dkim.Interface, Sendable {
-        public protocol Interface {
-            var keys: Mailgun.API.V1.Dkim.Keys { get }
-        }
+extension Mailgun.Path.V3.Item.Bounces {
+    public struct Item: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
+        package let address: String
     }
 }
 
-extension Mailgun.API.V1.Dkim: HTTP.Interface {}
+extension Mailgun.Path.V3.Item.Bounces {
+    public func callAsFunction(_ address: String) -> Mailgun.Path.V3.Item.Bounces.Item { .init(contract: contract, domainName: domainName, address: address) }
+}
+
+extension Mailgun.Path.V3.Item.Bounces.Item {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.Bounce { try await self.contract.v3.bounces.get(domainName: self.domainName, address: self.address) }
+
+    public func delete() async throws(Mailgun.Failure) -> Mailgun.Removal { try await self.contract.v3.bounces.delete(domainName: self.domainName, address: self.address) }
+}

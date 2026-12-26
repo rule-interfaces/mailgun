@@ -1,69 +1,11 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Address {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Parse: Parse.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: Mailgun.API.V3.Address.Parse.Request.GetQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3ParseResponse
-            func create(_ query: Mailgun.API.V3.Address.Parse.Request.CreateQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3ParseResponse
-        }
+extension Mailgun.Path.V3.Address {
+    public struct Private: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Address.Parse: HTTP.Interface {}
-
-extension Mailgun.API.V3.Address.Parse.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/address/parse"
-        HTTP.Query.form(Mailgun.API.V3.Address.Parse.Request.GetQuery.self)
-    }
-}
-
-extension Mailgun.API.V3.Address.Parse.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3/address/parse"
-        HTTP.Query.form(Mailgun.API.V3.Address.Parse.Request.CreateQuery.self)
-    }
-}
-
-extension Mailgun.API.V3.Address.Parse {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Address.Parse.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var addresses: String
-        public var syntaxOnly: Bool?
-
-        public init(addresses: String, syntaxOnly: Bool? = nil) {
-            self.addresses = addresses
-            self.syntaxOnly = syntaxOnly
-        }
-    }
-}
-
-extension Mailgun.API.V3.Address.Parse.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct CreateQuery: Hashable, Sendable, Form.Coded {
-        public var addresses: String
-        public var syntaxOnly: Bool?
-
-        public init(addresses: String, syntaxOnly: Bool? = nil) {
-            self.addresses = addresses
-            self.syntaxOnly = syntaxOnly
-        }
-    }
+extension Mailgun.Path.V3.Address {
+    public var `private`: Mailgun.Path.V3.Address.Private { .init(contract: contract) }
 }

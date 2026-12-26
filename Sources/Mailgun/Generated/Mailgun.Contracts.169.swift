@@ -1,18 +1,11 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import Mailgun_Types
 
-extension Mailgun {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct API: API.Interface, Sendable {
-        public protocol Interface {
-            var v3: Mailgun.API.V3 { get }
-            var v4: Mailgun.API.V4 { get }
-            var v1: Mailgun.API.V1 { get }
-            var v5: Mailgun.API.V5 { get }
-            var v2: Mailgun.API.V2 { get }
-        }
+extension Mailgun.Path.V1.Analytics {
+    public struct Usage: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API: HTTP.Interface {}
+extension Mailgun.Path.V1.Analytics {
+    public var usage: Mailgun.Path.V1.Analytics.Usage { .init(contract: contract) }
+}

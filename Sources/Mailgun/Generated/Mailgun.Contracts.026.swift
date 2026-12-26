@@ -1,34 +1,17 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Ips.Request {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct New: New.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(Mailgun.Failure) -> String
-            func create() async throws(Mailgun.Failure) -> String
-        }
+extension Mailgun.Path.V3.Domains.ItemStep2 {
+    public struct Tracking: Sendable {
+        package let contract: MailgunContracts.API
+        package let name: String
     }
 }
 
-extension Mailgun.API.V3.Ips.Request.New: HTTP.Interface {}
-
-extension Mailgun.API.V3.Ips.Request.New.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/ips/request/new"
-    }
+extension Mailgun.Path.V3.Domains.ItemStep2 {
+    public var tracking: Mailgun.Path.V3.Domains.ItemStep2.Tracking { .init(contract: contract, name: name) }
 }
 
-extension Mailgun.API.V3.Ips.Request.New.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3/ips/request/new"
-    }
+extension Mailgun.Path.V3.Domains.ItemStep2.Tracking {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiGetDomainTrackingResp { try await self.contract.v3.domains.tracking.get(name: self.name) }
 }

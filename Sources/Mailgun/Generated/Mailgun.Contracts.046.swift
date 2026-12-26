@@ -1,56 +1,38 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Stats {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Filter: Filter.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: Mailgun.API.V3.Stats.Filter.Request.GetQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiStatsResponse
-        }
+extension Mailgun.Path.V3.Ips.Details {
+    public struct All: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Stats.Filter: HTTP.Interface {}
-
-extension Mailgun.API.V3.Stats.Filter.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/stats/filter"
-        HTTP.Query.form(Mailgun.API.V3.Stats.Filter.Request.GetQuery.self)
-    }
+extension Mailgun.Path.V3.Ips.Details {
+    public var all: Mailgun.Path.V3.Ips.Details.All { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Stats.Filter {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Stats.Filter.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var event: String
-        public var start: String?
-        public var end: String?
-        public var resolution: String?
-        public var duration: String?
-        public var filter: String?
-        public var group: String?
-
-        public init(event: String, start: String? = nil, end: String? = nil, resolution: String? = nil, duration: String? = nil, filter: String? = nil, group: String? = nil) {
-            self.event = event
-            self.start = start
-            self.end = end
-            self.resolution = resolution
-            self.duration = duration
-            self.filter = filter
-            self.group = group
-        }
+extension Mailgun.Path.V3.Ips.Details.All {
+    public func list(
+        limit: Int64? = nil,
+        skip: Int64? = nil,
+        poolId: String? = nil,
+        domainId: String? = nil,
+        subaccountId: String? = nil,
+        ip: String? = nil,
+        sortBy: String? = nil,
+        sortOrder: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiAccountListIpsDetailedIPsResponseDoc {
+        try await self.contract.v3.ips.details.all.list(
+            MailgunContracts1.V3.Ips.Details.All.Request.ListQuery(
+                limit: limit,
+                skip: skip,
+                poolId: poolId,
+                domainId: domainId,
+                subaccountId: subaccountId,
+                ip: ip,
+                sortBy: sortBy,
+                sortOrder: sortOrder
+            )
+        )
     }
 }

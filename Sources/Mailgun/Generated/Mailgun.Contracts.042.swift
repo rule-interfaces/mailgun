@@ -1,73 +1,20 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Tag {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Stats: Stats.Interface, Sendable {
-        public protocol Interface {
-            var aggregates: Mailgun.API.V3.Tag.Stats.Aggregates { get }
-            func get(domain: String, _ query: Mailgun.API.V3.Tag.Stats.Request.GetQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiStatsResponse
-        }
+extension Mailgun.Path.V3.Ips.Account {
+    public struct Settings: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Tag.Stats: HTTP.Interface {}
-
-extension Mailgun.API.V3.Tag.Stats.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3"
-        \.domain
-        "tag/stats"
-        HTTP.Query.form(Mailgun.API.V3.Tag.Stats.Request.GetQuery.self)
-    }
+extension Mailgun.Path.V3.Ips.Account {
+    public var settings: Mailgun.Path.V3.Ips.Account.Settings { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Tag.Stats {
-    public enum Request {}
-}
+extension Mailgun.Path.V3.Ips.Account.Settings {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiAccountDippSpilloverDIPPSpilloverResponseDoc { try await self.contract.v3.ips.account.settings.get() }
 
-extension Mailgun.API.V3.Tag.Stats.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var event: String
-        public var tag: String
-        public var start: String?
-        public var end: String?
-        public var resolution: String?
-        public var duration: String?
-        public var provider: String?
-        public var device: String?
-        public var country: String?
-
-        public init(
-            event: String,
-            tag: String,
-            start: String? = nil,
-            end: String? = nil,
-            resolution: String? = nil,
-            duration: String? = nil,
-            provider: String? = nil,
-            device: String? = nil,
-            country: String? = nil
-        ) {
-            self.event = event
-            self.tag = tag
-            self.start = start
-            self.end = end
-            self.resolution = resolution
-            self.duration = duration
-            self.provider = provider
-            self.device = device
-            self.country = country
-        }
+    public func update(extraDedicatedIps: MailgunContracts1.V3.Ips.Account.Settings.Request.Update.ExtraDedicatedIps) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
+        try await self.contract.v3.ips.account.settings.update(MailgunContracts1.V3.Ips.Account.Settings.Request.Update(extraDedicatedIps: extraDedicatedIps))
     }
 }

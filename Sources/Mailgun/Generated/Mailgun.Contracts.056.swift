@@ -1,100 +1,39 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Complaints: Complaints.Interface, Sendable {
-        public protocol Interface {
-            var `import`: Mailgun.API.V3.Complaints.Import { get }
-            func get(domainName: String, address: String) async throws(Mailgun.Failure) -> Mailgun.Complaint
-            func delete(domainName: String, address: String) async throws(Mailgun.Failure) -> Mailgun.Removal
-            func list(domainName: String, _ query: Mailgun.API.V3.Complaints.Request.ListQuery) async throws(Mailgun.Failure) -> Mailgun.ComplaintPage
-            func create(domainName: String, _ request: [Mailgun.Complaint]) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-            func clear(domainName: String) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.IpPools {
+    public struct Item: Sendable {
+        package let contract: MailgunContracts.API
+        package let poolId: String
     }
 }
 
-extension Mailgun.API.V3.Complaints: HTTP.Interface {}
+extension Mailgun.Path.V3.IpPools {
+    public func callAsFunction(_ poolId: String) -> Mailgun.Path.V3.IpPools.Item { .init(contract: contract, poolId: poolId) }
+}
 
-extension Mailgun.API.V3.Complaints.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3"
-        \.domainName
-        "complaints"
-        \.address
+extension Mailgun.Path.V3.IpPools.Item {
+    public func get() async throws(Mailgun.Failure) -> String { try await self.contract.v3.ipPools.get(poolId: self.poolId) }
+
+    public func update(
+        addIp: String? = nil,
+        description: String? = nil,
+        linkDomain: String? = nil,
+        name: String? = nil,
+        removeIp: String? = nil,
+        unlinkDomain: String? = nil
+    ) async throws(Mailgun.Failure) -> String {
+        try await self.contract.v3.ipPools.update(
+            poolId: self.poolId,
+            MailgunContracts1.V3.IpPools.Request.Update(addIp: addIp, description: description, linkDomain: linkDomain, name: name, removeIp: removeIp, unlinkDomain: unlinkDomain)
+        )
     }
-}
 
-extension Mailgun.API.V3.Complaints.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v3"
-        \.domainName
-        "complaints"
-        \.address
+    public func delete(ip: String, poolId: String) async throws(Mailgun.Failure) -> String {
+        try await self.contract.v3.ipPools.delete(poolId: self.poolId, MailgunContracts1.V3.IpPools.Request.DeleteQuery(ip: ip, poolId: poolId))
     }
-}
 
-extension Mailgun.API.V3.Complaints.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3"
-        \.domainName
-        "complaints"
-        HTTP.Query.form(Mailgun.API.V3.Complaints.Request.ListQuery.self)
-    }
-}
-
-extension Mailgun.API.V3.Complaints.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3"
-        \.domainName
-        "complaints"
-        HTTP.Body.json([Mailgun.Complaint].self)
-    }
-}
-
-extension Mailgun.API.V3.Complaints.Clear: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v3"
-        \.domainName
-        "complaints"
-    }
-}
-
-extension Mailgun.API.V3.Complaints {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Complaints.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var page: String?
-        public var address: String?
-        public var term: String?
-
-        public init(limit: Int64? = nil, page: String? = nil, address: String? = nil, term: String? = nil) {
-            self.limit = limit
-            self.page = page
-            self.address = address
-            self.term = term
-        }
+    public func ipsJson(ips: [String]) async throws(Mailgun.Failure) -> String {
+        try await self.contract.v3.ipPools.ipsJson(poolId: self.poolId, MailgunContracts1.V3.IpPools.Request.IpsJson(ips: ips))
     }
 }

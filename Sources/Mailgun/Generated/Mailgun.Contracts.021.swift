@@ -1,39 +1,17 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Domains: Domains.Interface, Sendable {
-        public protocol Interface {
-            var messages: Mailgun.API.V3.Domains.Messages { get }
-            var webhooks: Mailgun.API.V3.Domains.Webhooks { get }
-            var tracking: Mailgun.API.V3.Domains.Tracking { get }
-            var dkimAuthority: Mailgun.API.V3.Domains.DkimAuthority { get }
-            var dkimSelector: Mailgun.API.V3.Domains.DkimSelector { get }
-            var sendingQueues: Mailgun.API.V3.Domains.SendingQueues { get }
-            var ips: Mailgun.API.V3.Domains.Ips { get }
-            var pool: Mailgun.API.V3.Domains.Pool { get }
-            var dynamicPools: Mailgun.API.V3.Domains.DynamicPools { get }
-            var all: Mailgun.API.V3.Domains.All { get }
-            var tag: Mailgun.API.V3.Domains.Tag { get }
-            var limits: Mailgun.API.V3.Domains.Limits { get }
-            var credentials: Mailgun.API.V3.Domains.Credentials { get }
-            func delete(name: String) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.Domains.ItemStep.Tag {
+    public struct Providers: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V3.Domains: HTTP.Interface {}
+extension Mailgun.Path.V3.Domains.ItemStep.Tag {
+    public var providers: Mailgun.Path.V3.Domains.ItemStep.Tag.Providers { .init(contract: contract, domain: domain) }
+}
 
-extension Mailgun.API.V3.Domains.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v3/domains"
-        \.name
-    }
+extension Mailgun.Path.V3.Domains.ItemStep.Tag.Providers {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiStatTypesResponse { try await self.contract.v3.domains.tag.providers.get(domain: self.domain) }
 }

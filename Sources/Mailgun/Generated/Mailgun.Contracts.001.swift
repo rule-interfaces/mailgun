@@ -1,78 +1,40 @@
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
 public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-public import HTTP_Router_Multipart
-import IETF_RFC_9110
 public import Interface
-import JSON
+public import Mailgun_Contracts_1
+public import Mailgun_Contracts_2
 
-extension Mailgun.API.V3.Domains {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Messages: Messages.Interface, Sendable {
+extension MailgunContracts {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct API: API.Interface, Sendable {
         public protocol Interface {
-            func get(domainName: String, storageKey: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunInfluxHttpapiGetMessageResponseBasicExample
-            func update(domainName: String, storageKey: String, _ request: Mailgun.API.V3.Domains.Messages.Request.Update) async throws(Mailgun.Failure) -> Mailgun.Queued
+            var v3: MailgunContracts1.V3 { get }
+            var v4: MailgunContracts2.V4 { get }
+            var v1: MailgunContracts2.V1 { get }
+            var v5: MailgunContracts2.V5 { get }
+            var v2: MailgunContracts2.V2 { get }
         }
     }
 }
 
-extension Mailgun.API.V3.Domains.Messages: HTTP.Interface {}
+extension MailgunContracts.API: HTTP.Interface {}
 
-extension Mailgun.API.V3.Domains.Messages.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/domains"
-        \.domainName
-        "messages"
-        \.storageKey
-    }
+extension MailgunContracts.API {
+    public typealias V3 = MailgunContracts1.V3
 }
 
-extension Mailgun.API.V3.Domains.Messages.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3/domains"
-        \.domainName
-        "messages"
-        \.storageKey
-        HTTP.Body.multipart(Mailgun.API.V3.Domains.Messages.Request.Update.self)
-    }
+extension MailgunContracts.API {
+    public typealias V4 = MailgunContracts2.V4
 }
 
-extension Mailgun.API.V3.Domains.Messages {
-    public enum Request {}
+extension MailgunContracts.API {
+    public typealias V1 = MailgunContracts2.V1
 }
 
-extension Mailgun.API.V3.Domains.Messages.Request {
-    public struct Update: Hashable, Sendable, HTTP.Body.Multipart.Upload {
-        public var to: String
+extension MailgunContracts.API {
+    public typealias V5 = MailgunContracts2.V5
+}
 
-        public init(to: String) {
-            self.to = to
-        }
-
-        public init?(values: Values, files: [String: [HTTP.Body.Multipart.File]]) {
-            self.init(to: values.to)
-        }
-
-        public var values: Values { .init(to: to) }
-
-        public var files: [String: [HTTP.Body.Multipart.File]] {
-            [:]
-        }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            public var to: String
-
-            public init(to: String) {
-                self.to = to
-            }
-        }
-    }
+extension MailgunContracts.API {
+    public typealias V2 = MailgunContracts2.V2
 }

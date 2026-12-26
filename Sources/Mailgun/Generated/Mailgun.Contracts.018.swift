@@ -1,38 +1,21 @@
-public import HTTP
-public import HTTP_Router_Interface
-import IETF_RFC_9110
-public import Interface
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Domains.Tag {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Countries: Countries.Interface, Sendable {
-        public protocol Interface {
-            func get(domain: String) async throws(Mailgun.Failure)
-        }
+extension Mailgun.Path.V3.Domains.ItemStep {
+    public struct Webhooks: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V3.Domains.Tag.Countries: HTTP.Interface {}
-
-extension Mailgun.API.V3.Domains.Tag.Countries.Get: HTTP.Acknowledged {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/domains"
-        \.domain
-        "tag/countries"
-    }
+extension Mailgun.Path.V3.Domains.ItemStep {
+    public var webhooks: Mailgun.Path.V3.Domains.ItemStep.Webhooks { .init(contract: contract, domain: domain) }
 }
 
-extension Mailgun.API.V3.Domains {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Tag: Tag.Interface, Sendable {
-        public protocol Interface {
-            var devices: Mailgun.API.V3.Domains.Tag.Devices { get }
-            var providers: Mailgun.API.V3.Domains.Tag.Providers { get }
-            var countries: Mailgun.API.V3.Domains.Tag.Countries { get }
-        }
+extension Mailgun.Path.V3.Domains.ItemStep.Webhooks {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiGetAllDomainWebhooksResp { try await self.contract.v3.domains.webhooks.get(domain: self.domain) }
+
+    public func create(id: MailgunContracts1.V3.Domains.Webhooks.Request.Create.Values.Id, url: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiCreateDomainWebhookResp {
+        try await self.contract.v3.domains.webhooks.create(domain: self.domain, MailgunContracts1.V3.Domains.Webhooks.Request.Create(id: id, url: url))
     }
 }
-
-extension Mailgun.API.V3.Domains.Tag: HTTP.Interface {}

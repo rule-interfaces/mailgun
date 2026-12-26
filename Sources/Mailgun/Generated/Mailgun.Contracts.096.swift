@@ -1,27 +1,23 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V4 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Address: Address.Interface, Sendable {
-        public protocol Interface {
-            var validate: Mailgun.API.V4.Address.Validate { get }
-        }
+extension Mailgun.Path.V3.Item {
+    public struct Bounces: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
     }
 }
 
-extension Mailgun.API.V4.Address: HTTP.Interface {}
-
-extension Mailgun.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct V4: V4.Interface, Sendable {
-        public protocol Interface {
-            var domains: Mailgun.API.V4.Domains { get }
-            var templates: Mailgun.API.V4.Templates { get }
-            var address: Mailgun.API.V4.Address { get }
-        }
-    }
+extension Mailgun.Path.V3.Item {
+    public var bounces: Mailgun.Path.V3.Item.Bounces { .init(contract: contract, domainName: domainName) }
 }
 
-extension Mailgun.API.V4: HTTP.Interface {}
+extension Mailgun.Path.V3.Item.Bounces {
+    public func list(limit: Int64? = nil, page: String? = nil, term: String? = nil) async throws(Mailgun.Failure) -> Mailgun.BouncePage {
+        try await self.contract.v3.bounces.list(domainName: self.domainName, MailgunContracts1.V3.Bounces.Request.ListQuery(limit: limit, page: page, term: term))
+    }
+
+    public func create(_ request: [Mailgun.Bounce]) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement { try await self.contract.v3.bounces.create(domainName: self.domainName, request) }
+
+    public func clear() async throws(Mailgun.Failure) -> Mailgun.Acknowledgement { try await self.contract.v3.bounces.clear(domainName: self.domainName) }
+}

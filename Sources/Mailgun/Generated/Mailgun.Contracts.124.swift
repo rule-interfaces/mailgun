@@ -1,25 +1,17 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Alerts.Settings.Webhooks {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct SigningKey: SigningKey.Interface, Sendable {
-        public protocol Interface {
-            func replace() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunAlertsInternalApiResetWebhooksSigningKeyResp
-        }
+extension Mailgun.Path.V3.ItemStep.Aggregates {
+    public struct Countries: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V1.Alerts.Settings.Webhooks.SigningKey: HTTP.Interface {}
+extension Mailgun.Path.V3.ItemStep.Aggregates {
+    public var countries: Mailgun.Path.V3.ItemStep.Aggregates.Countries { .init(contract: contract, domain: domain) }
+}
 
-extension Mailgun.API.V1.Alerts.Settings.Webhooks.SigningKey.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v1/alerts/settings/webhooks/signing_key"
-    }
+extension Mailgun.Path.V3.ItemStep.Aggregates.Countries {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiCountriesAggregateResponse { try await self.contract.v3.aggregates.countries.get(domain: self.domain) }
 }

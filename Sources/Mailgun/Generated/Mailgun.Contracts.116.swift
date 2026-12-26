@@ -1,197 +1,27 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Thresholds.Alerts {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Send: Send.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunThresholdsApiSendAlertListResponse
-            func create(_ request: Mailgun.API.V1.Thresholds.Alerts.Send.Request.Create) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunThresholdsApiSendAlertItem
-            func get(name: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunThresholdsApiSendAlertItem
-            func replace(name: String, _ request: Mailgun.API.V1.Thresholds.Alerts.Send.Request.Replace) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-            func delete(name: String) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.ItemStep {
+    public struct Tag: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V1.Thresholds.Alerts.Send: HTTP.Interface {}
+extension Mailgun.Path.V3.ItemStep {
+    public var tag: Mailgun.Path.V3.ItemStep.Tag { .init(contract: contract, domain: domain) }
+}
 
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/thresholds/alerts/send"
+extension Mailgun.Path.V3.ItemStep.Tag {
+    public func get(tag: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutModelTagsTagItem {
+        try await self.contract.v3.tag.get(domain: self.domain, MailgunContracts1.V3.Tag.Request.GetQuery(tag: tag))
     }
-}
 
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/thresholds/alerts/send"
-        HTTP.Body.json(Mailgun.API.V1.Thresholds.Alerts.Send.Request.Create.self)
+    public func replace(tag: String, description: String? = nil) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
+        try await self.contract.v3.tag.replace(domain: self.domain, MailgunContracts1.V3.Tag.Request.ReplaceQuery(tag: tag, description: description))
     }
-}
 
-extension Mailgun.API.V1.Thresholds.Alerts.Send.GetName: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/thresholds/alerts/send"
-        \.name
-    }
-}
-
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v1/thresholds/alerts/send"
-        \.name
-        HTTP.Body.json(Mailgun.API.V1.Thresholds.Alerts.Send.Request.Replace.self)
-    }
-}
-
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v1/thresholds/alerts/send"
-        \.name
-    }
-}
-
-extension Mailgun.API.V1.Thresholds.Alerts.Send {
-    public enum Request {}
-}
-
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var name: String
-        public var metric: String
-        public var comparator: String
-        public var limit: String
-        public var dimension: String
-        public var period: String?
-        public var description: String?
-        public var alertChannels: [Mailgun.API.V1.Thresholds.Alerts.Send.Request.Create.AlertChannels]?
-        public var filters: [Mailgun.GithubComMailgunThresholdsApiFilter]?
-
-        public init(
-            name: String,
-            metric: String,
-            comparator: String,
-            limit: String,
-            dimension: String,
-            period: String? = nil,
-            description: String? = nil,
-            alertChannels: [Mailgun.API.V1.Thresholds.Alerts.Send.Request.Create.AlertChannels]? = nil,
-            filters: [Mailgun.GithubComMailgunThresholdsApiFilter]? = nil
-        ) {
-            self.name = name
-            self.metric = metric
-            self.comparator = comparator
-            self.limit = limit
-            self.dimension = dimension
-            self.period = period
-            self.description = description
-            self.alertChannels = alertChannels
-            self.filters = filters
-        }
-    }
-}
-
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Replace: Hashable, Sendable, JSON.Coded {
-        public var name: String
-        public var metric: String
-        public var comparator: String
-        public var limit: String
-        public var dimension: String
-        public var period: String?
-        public var description: String?
-        public var alertChannels: [Mailgun.API.V1.Thresholds.Alerts.Send.Request.Replace.AlertChannels]?
-        public var filters: [Mailgun.GithubComMailgunThresholdsApiFilter]?
-
-        public init(
-            name: String,
-            metric: String,
-            comparator: String,
-            limit: String,
-            dimension: String,
-            period: String? = nil,
-            description: String? = nil,
-            alertChannels: [Mailgun.API.V1.Thresholds.Alerts.Send.Request.Replace.AlertChannels]? = nil,
-            filters: [Mailgun.GithubComMailgunThresholdsApiFilter]? = nil
-        ) {
-            self.name = name
-            self.metric = metric
-            self.comparator = comparator
-            self.limit = limit
-            self.dimension = dimension
-            self.period = period
-            self.description = description
-            self.alertChannels = alertChannels
-            self.filters = filters
-        }
-    }
-}
-
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Request.Create {
-    public enum AlertChannels: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case email
-        case slack
-        case webhook
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "email": .email
-                case "slack": .slack
-                case "webhook": .webhook
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .email: "email"
-            case .slack: "slack"
-            case .webhook: "webhook"
-            case .other(let value): value
-            }
-        }
-    }
-}
-
-extension Mailgun.API.V1.Thresholds.Alerts.Send.Request.Replace {
-    public enum AlertChannels: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case email
-        case slack
-        case webhook
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "email": .email
-                case "slack": .slack
-                case "webhook": .webhook
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .email: "email"
-            case .slack: "slack"
-            case .webhook: "webhook"
-            case .other(let value): value
-            }
-        }
+    public func delete(tag: String? = nil) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
+        try await self.contract.v3.tag.delete(domain: self.domain, MailgunContracts1.V3.Tag.Request.DeleteQuery(tag: tag))
     }
 }

@@ -1,7 +1,6 @@
 public import Mailgun
 
 extension Mailgun.API {
-    @frozen
     public enum Laws {}
 }
 

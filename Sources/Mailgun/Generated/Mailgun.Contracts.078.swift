@@ -1,36 +1,22 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Address {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Public: Public.Interface, Sendable {
-        public protocol Interface {
-            var threshold: Mailgun.API.V3.Address.Public.Threshold { get }
-        }
+extension Mailgun.Path.V3.Address.Private {
+    public struct Parse: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Address.Public: HTTP.Interface {}
-
-extension Mailgun.API.V3.Address.Platform {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Threshold: Threshold.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsApiGetThresholdResp
-        }
-    }
+extension Mailgun.Path.V3.Address.Private {
+    public var parse: Mailgun.Path.V3.Address.Private.Parse { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Address.Platform.Threshold: HTTP.Interface {}
+extension Mailgun.Path.V3.Address.Private.Parse {
+    public func get(addresses: String, syntaxOnly: Bool? = nil) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3ParseResponse {
+        try await self.contract.v3.address.`private`.parse.get(MailgunContracts1.V3.Address.Private.Parse.Request.GetQuery(addresses: addresses, syntaxOnly: syntaxOnly))
+    }
 
-extension Mailgun.API.V3.Address.Platform.Threshold.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/address/platform/threshold"
+    public func create(addresses: String, syntaxOnly: Bool? = nil) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3ParseResponse {
+        try await self.contract.v3.address.`private`.parse.create(MailgunContracts1.V3.Address.Private.Parse.Request.CreateQuery(addresses: addresses, syntaxOnly: syntaxOnly))
     }
 }

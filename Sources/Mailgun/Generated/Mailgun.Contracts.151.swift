@@ -1,25 +1,20 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API.V5.Accounts.Limit.Custom {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Enable: Enable.Interface, Sendable {
-        public protocol Interface {
-            func replace() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunAccountsApiGenericSuccess
-        }
+extension Mailgun.Path.V4.Template {
+    public struct NewTemplate: Sendable {
+        package let contract: MailgunContracts.API
+        package let templateName: String
+        package let newTemplateName: String
     }
 }
 
-extension Mailgun.API.V5.Accounts.Limit.Custom.Enable: HTTP.Interface {}
+extension Mailgun.Path.V4.Template {
+    public func newTemplate(_ newTemplateName: String) -> Mailgun.Path.V4.Template.NewTemplate { .init(contract: contract, templateName: templateName, newTemplateName: newTemplateName) }
+}
 
-extension Mailgun.API.V5.Accounts.Limit.Custom.Enable.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v5/accounts/limit/custom/enable"
+extension Mailgun.Path.V4.Template.NewTemplate {
+    public func replace() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiUpdateOrDeleteTemplateOrVersionResponse {
+        try await self.contract.v4.templates.rename.replace(templateName: self.templateName, newTemplateName: self.newTemplateName)
     }
 }

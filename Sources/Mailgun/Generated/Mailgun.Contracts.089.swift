@@ -1,46 +1,28 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
 public import JSON
-public import JSON_Macros
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V4.Templates {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Copy: Copy.Interface, Sendable {
-        public protocol Interface {
-            func replace(templateName: String, _ request: Mailgun.API.V4.Templates.Copy.Request.Replace) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiTemplateCopyResponse
-        }
+extension Mailgun.Path.V3.List {
+    public struct Validate: Sendable {
+        package let contract: MailgunContracts.API
+        package let listId: String
     }
 }
 
-extension Mailgun.API.V4.Templates.Copy: HTTP.Interface {}
+extension Mailgun.Path.V3.List {
+    public var validate: Mailgun.Path.V3.List.Validate { .init(contract: contract, listId: listId) }
+}
 
-extension Mailgun.API.V4.Templates.Copy.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v4/templates"
-        \.templateName
-        "copy"
-        HTTP.Body.json(Mailgun.API.V4.Templates.Copy.Request.Replace.self)
+extension Mailgun.Path.V3.List.Validate {
+    public func get(xMailgunAccountId: String) async throws(Mailgun.Failure) -> Mailgun.GetResponse {
+        try await self.contract.v3.lists.validate.get(listId: self.listId, MailgunContracts1.V3.Lists.Validate.Request.GetHeaders(xMailgunAccountId: xMailgunAccountId))
     }
-}
 
-extension Mailgun.API.V4.Templates.Copy {
-    public enum Request {}
-}
+    public func create(xMailgunAccountId: String) async throws(Mailgun.Failure) -> [String: JSON] {
+        try await self.contract.v3.lists.validate.create(listId: self.listId, MailgunContracts1.V3.Lists.Validate.Request.CreateHeaders(xMailgunAccountId: xMailgunAccountId))
+    }
 
-extension Mailgun.API.V4.Templates.Copy.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Replace: Hashable, Sendable, JSON.Coded {
-        public var requests: [Mailgun.GithubComMailgunTempleHttpapiTemplateCopyRequest]
-        public var sourceVersions: [String]?
-
-        public init(requests: [Mailgun.GithubComMailgunTempleHttpapiTemplateCopyRequest], sourceVersions: [String]? = nil) {
-            self.requests = requests
-            self.sourceVersions = sourceVersions
-        }
+    public func delete(xMailgunAccountId: String) async throws(Mailgun.Failure) -> [String: JSON] {
+        try await self.contract.v3.lists.validate.delete(listId: self.listId, MailgunContracts1.V3.Lists.Validate.Request.DeleteHeaders(xMailgunAccountId: xMailgunAccountId))
     }
 }

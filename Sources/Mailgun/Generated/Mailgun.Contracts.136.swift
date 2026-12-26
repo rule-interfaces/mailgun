@@ -1,25 +1,18 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Keys {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Public: Public.Interface, Sendable {
-        public protocol Interface {
-            func create() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunCerberusKeysPublicKeyResp
-        }
+extension Mailgun.Path.V4.Address.Validate {
+    public struct Jobs: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V1.Keys.Public: HTTP.Interface {}
+extension Mailgun.Path.V4.Address.Validate {
+    public var jobs: Mailgun.Path.V4.Address.Validate.Jobs { .init(contract: contract) }
+}
 
-extension Mailgun.API.V1.Keys.Public.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/keys/public"
+extension Mailgun.Path.V4.Address.Validate.Jobs {
+    public func get(xMailgunAccountId: String) async throws(Mailgun.Failure) -> Mailgun.GetResponse {
+        try await self.contract.v4.address.validate.jobs.get(MailgunContracts2.V4.Address.Validate.Jobs.Request.GetHeaders(xMailgunAccountId: xMailgunAccountId))
     }
 }

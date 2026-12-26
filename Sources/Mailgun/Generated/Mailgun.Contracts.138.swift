@@ -1,21 +1,35 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import Coder
+public import IETF_RFC_3986
+public import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct V1: V1.Interface, Sendable {
-        public protocol Interface {
-            var dkim: Mailgun.API.V1.Dkim { get }
-            var webhooks: Mailgun.API.V1.Webhooks { get }
-            var dkimManagement: Mailgun.API.V1.DkimManagement { get }
-            var dynamicPools: Mailgun.API.V1.DynamicPools { get }
-            var analytics: Mailgun.API.V1.Analytics { get }
-            var thresholds: Mailgun.API.V1.Thresholds { get }
-            var alerts: Mailgun.API.V1.Alerts { get }
-            var keys: Mailgun.API.V1.Keys { get }
-        }
+extension Mailgun.Path.V4.Domain {
+    public struct Webhooks: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V1: HTTP.Interface {}
+extension Mailgun.Path.V4.Domain {
+    public var webhooks: Mailgun.Path.V4.Domain.Webhooks { .init(contract: contract, domain: domain) }
+}
+
+extension Mailgun.Path.V4.Domain.Webhooks {
+    public func create(
+        url: String,
+        eventTypes: MailgunContracts2.V4.Domains.Webhooks.Request.Create.EventTypes
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiGetAllDomainWebhooksResp {
+        try await self.contract.v4.domains.webhooks.create(domain: self.domain, MailgunContracts2.V4.Domains.Webhooks.Request.Create(url: url, eventTypes: eventTypes))
+    }
+
+    public func replace(
+        url: String,
+        eventTypes: MailgunContracts2.V4.Domains.Webhooks.Request.Replace.EventTypes
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiGetAllDomainWebhooksResp {
+        try await self.contract.v4.domains.webhooks.replace(domain: self.domain, MailgunContracts2.V4.Domains.Webhooks.Request.Replace(url: url, eventTypes: eventTypes))
+    }
+
+    public func delete(url: [Coder::Coder.Text<IETF.RFC.`3986`.URI>]) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiGetAllDomainWebhooksResp {
+        try await self.contract.v4.domains.webhooks.delete(domain: self.domain, MailgunContracts2.V4.Domains.Webhooks.Request.DeleteQuery(url: url))
+    }
+}

@@ -1,64 +1,17 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Ips {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Domain: Domain.Interface, Sendable {
-        public protocol Interface {
-            func get(name: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiDomainDippSpilloverDIPPSpilloverResponseDoc
-            func update(name: String, _ request: Mailgun.API.V3.Ips.Domain.Request.Update) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.Domains.ItemStep.Tag {
+    public struct Countries: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V3.Ips.Domain: HTTP.Interface {}
-
-extension Mailgun.API.V3.Ips.Domain.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/ips/domain"
-        \.name
-    }
+extension Mailgun.Path.V3.Domains.ItemStep.Tag {
+    public var countries: Mailgun.Path.V3.Domains.ItemStep.Tag.Countries { .init(contract: contract, domain: domain) }
 }
 
-extension Mailgun.API.V3.Ips.Domain.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .patch
-        "v3/ips/domain"
-        \.name
-        HTTP.Body.json(Mailgun.API.V3.Ips.Domain.Request.Update.self)
-    }
-}
-
-extension Mailgun.API.V3.Ips.Domain {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Ips.Domain.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var extraDedicatedIps: Mailgun.API.V3.Ips.Domain.Request.Update.ExtraDedicatedIps
-
-        public init(extraDedicatedIps: Mailgun.API.V3.Ips.Domain.Request.Update.ExtraDedicatedIps) {
-            self.extraDedicatedIps = extraDedicatedIps
-        }
-    }
-}
-
-extension Mailgun.API.V3.Ips.Domain.Request.Update {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct ExtraDedicatedIps: Hashable, Sendable, JSON.Coded {
-        public var poolId: String?
-
-        public init(poolId: String? = nil) {
-            self.poolId = poolId
-        }
-    }
+extension Mailgun.Path.V3.Domains.ItemStep.Tag.Countries {
+    public func get() async throws(Mailgun.Failure) { try await self.contract.v3.domains.tag.countries.get(domain: self.domain) }
 }

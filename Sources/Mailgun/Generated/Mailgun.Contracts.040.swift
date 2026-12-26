@@ -1,52 +1,21 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Tags: Tags.Interface, Sendable {
-        public protocol Interface {
-            func get(domain: String, _ query: Mailgun.API.V3.Tags.Request.GetQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiTagListResponse
-        }
+extension Mailgun.Path.V3.Ips.Domain {
+    public struct Item: Sendable {
+        package let contract: MailgunContracts.API
+        package let name: String
     }
 }
 
-extension Mailgun.API.V3.Tags: HTTP.Interface {}
-
-extension Mailgun.API.V3.Tags.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3"
-        \.domain
-        "tags"
-        HTTP.Query.form(Mailgun.API.V3.Tags.Request.GetQuery.self)
-    }
+extension Mailgun.Path.V3.Ips.Domain {
+    public func callAsFunction(_ name: String) -> Mailgun.Path.V3.Ips.Domain.Item { .init(contract: contract, name: name) }
 }
 
-extension Mailgun.API.V3.Tags {
-    public enum Request {}
-}
+extension Mailgun.Path.V3.Ips.Domain.Item {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiDomainDippSpilloverDIPPSpilloverResponseDoc { try await self.contract.v3.ips.domain.get(name: self.name) }
 
-extension Mailgun.API.V3.Tags.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var page: String?
-        public var limit: Int64?
-        public var tag: String?
-        public var prefix: String?
-
-        public init(page: String? = nil, limit: Int64? = nil, tag: String? = nil, prefix: String? = nil) {
-            self.page = page
-            self.limit = limit
-            self.tag = tag
-            self.prefix = prefix
-        }
+    public func update(extraDedicatedIps: MailgunContracts1.V3.Ips.Domain.Request.Update.ExtraDedicatedIps) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
+        try await self.contract.v3.ips.domain.update(name: self.name, MailgunContracts1.V3.Ips.Domain.Request.Update(extraDedicatedIps: extraDedicatedIps))
     }
 }

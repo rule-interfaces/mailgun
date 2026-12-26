@@ -1,57 +1,17 @@
-public import HTTP
-public import HTTP_Router_Interface
-import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Alerts.Settings {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Slack: Slack.Interface, Sendable {
-        public protocol Interface {
-            func replace(_ request: Mailgun.API.V1.Alerts.Settings.Slack.Request.Replace) async throws(Mailgun.Failure)
-            func delete() async throws(Mailgun.Failure)
-        }
+extension Mailgun.Path.V3.ItemStep.Aggregates {
+    public struct Devices: Sendable {
+        package let contract: MailgunContracts.API
+        package let domain: String
     }
 }
 
-extension Mailgun.API.V1.Alerts.Settings.Slack: HTTP.Interface {}
-
-extension Mailgun.API.V1.Alerts.Settings.Slack.Replace: HTTP.Acknowledged {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v1/alerts/settings/slack"
-        HTTP.Body.json(Mailgun.API.V1.Alerts.Settings.Slack.Request.Replace.self)
-    }
+extension Mailgun.Path.V3.ItemStep.Aggregates {
+    public var devices: Mailgun.Path.V3.ItemStep.Aggregates.Devices { .init(contract: contract, domain: domain) }
 }
 
-extension Mailgun.API.V1.Alerts.Settings.Slack.Delete: HTTP.Acknowledged {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v1/alerts/settings/slack"
-    }
-}
-
-extension Mailgun.API.V1.Alerts.Settings.Slack {
-    public enum Request {}
-}
-
-extension Mailgun.API.V1.Alerts.Settings.Slack.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Replace: Hashable, Sendable, JSON.Coded {
-        public var token: String
-        public var teamId: String?
-        public var teamName: String?
-        public var scope: String?
-
-        public init(token: String, teamId: String? = nil, teamName: String? = nil, scope: String? = nil) {
-            self.token = token
-            self.teamId = teamId
-            self.teamName = teamName
-            self.scope = scope
-        }
-    }
+extension Mailgun.Path.V3.ItemStep.Aggregates.Devices {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiDevicesAggregateResponse { try await self.contract.v3.aggregates.devices.get(domain: self.domain) }
 }

@@ -1,69 +1,24 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Address {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Validate: Validate.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: Mailgun.API.V3.Address.Validate.Request.GetQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3Response
-            func create(_ query: Mailgun.API.V3.Address.Validate.Request.CreateQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsValidationV3Response
-        }
+extension Mailgun.Path.V3 {
+    public struct Forwards: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Address.Validate: HTTP.Interface {}
+extension Mailgun.Path.V3 {
+    public var forwards: Mailgun.Path.V3.Forwards { .init(contract: contract) }
+}
 
-extension Mailgun.API.V3.Address.Validate.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/address/validate"
-        HTTP.Query.form(Mailgun.API.V3.Address.Validate.Request.GetQuery.self)
+extension Mailgun.Path.V3.Forwards {
+    public func get(page: String, limit: Int64, domainName: String? = nil, search: String? = nil) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunPathfinderHttpapiListForwardsRulesResp {
+        try await self.contract.v3.forwards.get(MailgunContracts1.V3.Forwards.Request.GetQuery(page: page, limit: limit, domainName: domainName, search: search))
     }
-}
 
-extension Mailgun.API.V3.Address.Validate.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3/address/validate"
-        HTTP.Query.form(Mailgun.API.V3.Address.Validate.Request.CreateQuery.self)
-    }
-}
-
-extension Mailgun.API.V3.Address.Validate {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Address.Validate.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var address: String
-        public var mailboxVerification: Bool?
-
-        public init(address: String, mailboxVerification: Bool? = nil) {
-            self.address = address
-            self.mailboxVerification = mailboxVerification
-        }
-    }
-}
-
-extension Mailgun.API.V3.Address.Validate.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct CreateQuery: Hashable, Sendable, Form.Coded {
-        public var address: String
-        public var mailboxVerification: Bool?
-
-        public init(address: String, mailboxVerification: Bool? = nil) {
-            self.address = address
-            self.mailboxVerification = mailboxVerification
-        }
+    public func create(match: String, forwardUrl: String, forwardRecipient: String, forwardStore: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunPathfinderHttpapiForwardsRule {
+        try await self.contract.v3.forwards.create(
+            MailgunContracts1.V3.Forwards.Request.CreateQuery(match: match, forwardUrl: forwardUrl, forwardRecipient: forwardRecipient, forwardStore: forwardStore)
+        )
     }
 }

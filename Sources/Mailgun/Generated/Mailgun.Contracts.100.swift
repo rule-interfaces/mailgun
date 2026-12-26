@@ -1,69 +1,19 @@
-public import Form
-public import Form_Macros
-public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-public import HTTP_Router_Multipart
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.DkimManagement.Domains {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Rotation: Rotation.Interface, Sendable {
-        public protocol Interface {
-            func replace(name: String, _ request: Mailgun.API.V1.DkimManagement.Domains.Rotation.Request.Replace) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunPendulumApiDomainResponse
-        }
+extension Mailgun.Path.V3.Item.Complaints {
+    public struct Import: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
     }
 }
 
-extension Mailgun.API.V1.DkimManagement.Domains.Rotation: HTTP.Interface {}
-
-extension Mailgun.API.V1.DkimManagement.Domains.Rotation.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v1/dkim_management/domains"
-        \.name
-        "rotation"
-        HTTP.Body.multipart(Mailgun.API.V1.DkimManagement.Domains.Rotation.Request.Replace.self)
-    }
+extension Mailgun.Path.V3.Item.Complaints {
+    public var `import`: Mailgun.Path.V3.Item.Complaints.Import { .init(contract: contract, domainName: domainName) }
 }
 
-extension Mailgun.API.V1.DkimManagement.Domains.Rotation {
-    public enum Request {}
-}
-
-extension Mailgun.API.V1.DkimManagement.Domains.Rotation.Request {
-    public struct Replace: Hashable, Sendable, HTTP.Body.Multipart.Upload {
-        public var rotationEnabled: Bool
-        public var rotationInterval: String?
-
-        public init(rotationEnabled: Bool, rotationInterval: String? = nil) {
-            self.rotationEnabled = rotationEnabled
-            self.rotationInterval = rotationInterval
-        }
-
-        public init?(values: Values, files: [String: [HTTP.Body.Multipart.File]]) {
-            self.init(rotationEnabled: values.rotationEnabled, rotationInterval: values.rotationInterval)
-        }
-
-        public var values: Values { .init(rotationEnabled: rotationEnabled, rotationInterval: rotationInterval) }
-
-        public var files: [String: [HTTP.Body.Multipart.File]] {
-            [:]
-        }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            public var rotationEnabled: Bool
-            public var rotationInterval: String?
-
-            public init(rotationEnabled: Bool, rotationInterval: String? = nil) {
-                self.rotationEnabled = rotationEnabled
-                self.rotationInterval = rotationInterval
-            }
-        }
+extension Mailgun.Path.V3.Item.Complaints.Import {
+    public func create(file: String) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement {
+        try await self.contract.v3.complaints.`import`.create(domainName: self.domainName, MailgunContracts1.V3.Complaints.Import.Request.Create(file: file))
     }
 }

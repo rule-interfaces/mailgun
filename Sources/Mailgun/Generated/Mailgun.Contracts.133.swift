@@ -1,56 +1,35 @@
-public import Form
-public import Form_Macros
 public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import HTTP_Router
+public import HTTP_Router_Multipart
+public import JSON
+import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Alerts.Slack {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Channels: Channels.Interface, Sendable {
-        public protocol Interface {
-            func get(id: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunAlertsInternalApiSlackChannel
-            func get(_ query: Mailgun.API.V1.Alerts.Slack.Channels.Request.GetQueryQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunAlertsInternalApiListSlackChannelsResp
-        }
+extension Mailgun.Path.V4.Address.Validate.Bulk {
+    public struct Item: Sendable {
+        package let contract: MailgunContracts.API
+        package let listId: String
     }
 }
 
-extension Mailgun.API.V1.Alerts.Slack.Channels: HTTP.Interface {}
+extension Mailgun.Path.V4.Address.Validate.Bulk {
+    public func callAsFunction(_ listId: String) -> Mailgun.Path.V4.Address.Validate.Bulk.Item { .init(contract: contract, listId: listId) }
+}
 
-extension Mailgun.API.V1.Alerts.Slack.Channels.GetId: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/alerts/slack/channels"
-        \.id
+extension Mailgun.Path.V4.Address.Validate.Bulk.Item {
+    public func get(xMailgunAccountId: String) async throws(Mailgun.Failure) -> Mailgun.GetResponse {
+        try await self.contract.v4.address.validate.bulk.get(listId: self.listId, MailgunContracts2.V4.Address.Validate.Bulk.Request.GetListIdHeaders(xMailgunAccountId: xMailgunAccountId))
     }
-}
 
-extension Mailgun.API.V1.Alerts.Slack.Channels.GetQuery: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/alerts/slack/channels"
-        HTTP.Query.form(Mailgun.API.V1.Alerts.Slack.Channels.Request.GetQueryQuery.self)
+    public func update(file: HTTP.Body.Multipart.File) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunValidationsApiBulkPostResponse {
+        try await self.contract.v4.address.validate.bulk.update(listId: self.listId, MailgunContracts2.V4.Address.Validate.Bulk.Request.Update(file: file))
     }
-}
 
-extension Mailgun.API.V1.Alerts.Slack.Channels {
-    public enum Request {}
-}
+    public func delete(xMailgunAccountId: String) async throws(Mailgun.Failure) -> [String: JSON] {
+        try await self.contract.v4.address.validate.bulk.delete(listId: self.listId, MailgunContracts2.V4.Address.Validate.Bulk.Request.DeleteHeaders(xMailgunAccountId: xMailgunAccountId))
+    }
 
-extension Mailgun.API.V1.Alerts.Slack.Channels.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQueryQuery: Hashable, Sendable, Form.Coded {
-        public var page: String?
-        public var limit: Int64?
-
-        public init(page: String? = nil, limit: Int64? = nil) {
-            self.page = page
-            self.limit = limit
-        }
+    public func options(xMailgunAccountId: String) async throws(Mailgun.Failure) -> String {
+        try await self.contract.v4.address.validate.bulk.options(listId: self.listId, MailgunContracts2.V4.Address.Validate.Bulk.Request.OptionsListIdHeaders(xMailgunAccountId: xMailgunAccountId))
     }
 }

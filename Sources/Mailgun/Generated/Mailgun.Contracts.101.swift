@@ -1,28 +1,20 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.DkimManagement {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Domains: Domains.Interface, Sendable {
-        public protocol Interface {
-            var rotation: Mailgun.API.V1.DkimManagement.Domains.Rotation { get }
-            func rotate(name: String) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.Item.Complaints {
+    public struct Item: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
+        package let address: String
     }
 }
 
-extension Mailgun.API.V1.DkimManagement.Domains: HTTP.Interface {}
+extension Mailgun.Path.V3.Item.Complaints {
+    public func callAsFunction(_ address: String) -> Mailgun.Path.V3.Item.Complaints.Item { .init(contract: contract, domainName: domainName, address: address) }
+}
 
-extension Mailgun.API.V1.DkimManagement.Domains.Rotate: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/dkim_management/domains"
-        \.name
-        "rotate"
-    }
+extension Mailgun.Path.V3.Item.Complaints.Item {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.Complaint { try await self.contract.v3.complaints.get(domainName: self.domainName, address: self.address) }
+
+    public func delete() async throws(Mailgun.Failure) -> Mailgun.Removal { try await self.contract.v3.complaints.delete(domainName: self.domainName, address: self.address) }
 }

@@ -1,65 +1,17 @@
-public import Form
-public import Form_Macros
-public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-public import HTTP_Router_Multipart
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Unsubscribes {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Import: Import.Interface, Sendable {
-        public protocol Interface {
-            func create(domainName: String, _ request: Mailgun.API.V3.Unsubscribes.Import.Request.Create) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3 {
+    public struct DynamicPools: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Unsubscribes.Import: HTTP.Interface {}
-
-extension Mailgun.API.V3.Unsubscribes.Import.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3"
-        \.domainName
-        "unsubscribes/import"
-        HTTP.Body.multipart(Mailgun.API.V3.Unsubscribes.Import.Request.Create.self)
-    }
+extension Mailgun.Path.V3 {
+    public var dynamicPools: Mailgun.Path.V3.DynamicPools { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Unsubscribes.Import {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Unsubscribes.Import.Request {
-    public struct Create: Hashable, Sendable, HTTP.Body.Multipart.Upload {
-        public var file: String
-
-        public init(file: String) {
-            self.file = file
-        }
-
-        public init?(values: Values, files: [String: [HTTP.Body.Multipart.File]]) {
-            self.init(file: values.file)
-        }
-
-        public var values: Values { .init(file: file) }
-
-        public var files: [String: [HTTP.Body.Multipart.File]] {
-            [:]
-        }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            public var file: String
-
-            public init(file: String) {
-                self.file = file
-            }
-        }
-    }
+extension Mailgun.Path.V3.DynamicPools {
+    public func get() async throws(Mailgun.Failure) -> [String: JSON] { try await self.contract.v3.dynamicPools.get() }
 }

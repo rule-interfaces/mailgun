@@ -1,16 +1,22 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct V5: V5.Interface, Sendable {
-        public protocol Interface {
-            var accounts: Mailgun.API.V5.Accounts { get }
-            var sandbox: Mailgun.API.V5.Sandbox { get }
-            var users: Mailgun.API.V5.Users { get }
-        }
+extension Mailgun.Path.V1.DkimManagement.Domains.Item {
+    public struct Rotation: Sendable {
+        package let contract: MailgunContracts.API
+        package let name: String
     }
 }
 
-extension Mailgun.API.V5: HTTP.Interface {}
+extension Mailgun.Path.V1.DkimManagement.Domains.Item {
+    public var rotation: Mailgun.Path.V1.DkimManagement.Domains.Item.Rotation { .init(contract: contract, name: name) }
+}
+
+extension Mailgun.Path.V1.DkimManagement.Domains.Item.Rotation {
+    public func replace(rotationEnabled: Bool, rotationInterval: String? = nil) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunPendulumApiDomainResponse {
+        try await self.contract.v1.dkimManagement.domains.rotation.replace(
+            name: self.name,
+            MailgunContracts2.V1.DkimManagement.Domains.Rotation.Request.Replace(rotationEnabled: rotationEnabled, rotationInterval: rotationInterval)
+        )
+    }
+}

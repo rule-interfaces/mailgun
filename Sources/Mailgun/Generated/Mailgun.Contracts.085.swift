@@ -1,29 +1,35 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V4.Domains {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Keys: Keys.Interface, Sendable {
-        public protocol Interface {
-            var activate: Mailgun.API.V4.Domains.Keys.Activate { get }
-            var deactivate: Mailgun.API.V4.Domains.Keys.Deactivate { get }
-            func get(authorityName: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiAuthorityKeysResponse
-        }
+extension Mailgun.Path.V3.ListAddress {
+    public struct Members: Sendable {
+        package let contract: MailgunContracts.API
+        package let listAddress: String
     }
 }
 
-extension Mailgun.API.V4.Domains.Keys: HTTP.Interface {}
+extension Mailgun.Path.V3.ListAddress {
+    public var members: Mailgun.Path.V3.ListAddress.Members { .init(contract: contract, listAddress: listAddress) }
+}
 
-extension Mailgun.API.V4.Domains.Keys.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v4/domains"
-        \.authorityName
-        "keys"
+extension Mailgun.Path.V3.ListAddress.Members {
+    public func list(address: String? = nil, subscribed: Bool? = nil, limit: Int64? = nil, skip: Int64? = nil) async throws(Mailgun.Failure) -> MailgunContracts1.V3.Lists.Members.Reply.List {
+        try await self.contract.v3.lists.members.list(
+            listAddress: self.listAddress,
+            MailgunContracts1.V3.Lists.Members.Request.ListQuery(address: address, subscribed: subscribed, limit: limit, skip: skip)
+        )
+    }
+
+    public func create(
+        address: String? = nil,
+        name: String? = nil,
+        vars: [String: String]? = nil,
+        subscribed: Bool? = nil,
+        upsert: Bool? = nil
+    ) async throws(Mailgun.Failure) -> MailgunContracts1.V3.Lists.Members.Reply.Create {
+        try await self.contract.v3.lists.members.create(
+            listAddress: self.listAddress,
+            MailgunContracts1.V3.Lists.Members.Request.Create(address: address, name: name, vars: vars, subscribed: subscribed, upsert: upsert)
+        )
     }
 }

@@ -294,6 +294,473 @@
     "PUT /v5/accounts/subaccounts/{subaccount_id}/features": "v5.accounts.subaccount(_:).features.replace",
     "PUT /v5/accounts/subaccounts/{subaccount_id}/limit/custom/monthly": "v5.accounts.subaccount(_:).limit.custom.monthly.replace"
   },
+  "cases": {
+    "Mailgun.API.V1.Analytics.Logs.Request.Create.Events": {
+      "accepted": "accepted",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delivered": "delivered",
+      "email_validation": "emailValidation",
+      "failed": "failed",
+      "list_member_upload_error": "listMemberUploadError",
+      "list_member_uploaded": "listMemberUploaded",
+      "list_uploaded": "listUploaded",
+      "opened": "opened",
+      "rejected": "rejected",
+      "stored": "stored",
+      "trapped": "trapped",
+      "unique_clicked": "uniqueClicked",
+      "unique_opened": "uniqueOpened",
+      "unsubscribed": "unsubscribed"
+    },
+    "Mailgun.API.V1.Analytics.Logs.Request.Create.MetricEvents": {
+      "accepted": "accepted",
+      "accepted_incoming": "acceptedIncoming",
+      "accepted_outgoing": "acceptedOutgoing",
+      "bounced": "bounced",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delayed_bounce": "delayedBounce",
+      "delayed_first_attempt": "delayedFirstAttempt",
+      "delivered": "delivered",
+      "delivered_first_attempt": "deliveredFirstAttempt",
+      "delivered_http": "deliveredHttp",
+      "delivered_optimized": "deliveredOptimized",
+      "delivered_smtp": "deliveredSmtp",
+      "delivered_subsequent": "deliveredSubsequent",
+      "delivered_two_plus_attempts": "deliveredTwoPlusAttempts",
+      "esp_block": "espBlock",
+      "failed": "failed",
+      "hard_bounces": "hardBounces",
+      "opened": "opened",
+      "permanent_failed": "permanentFailed",
+      "permanent_failed_esp_block": "permanentFailedEspBlock",
+      "permanent_failed_old": "permanentFailedOld",
+      "permanent_failed_optimized": "permanentFailedOptimized",
+      "processed": "processed",
+      "sent": "sent",
+      "soft_bounces": "softBounces",
+      "stored": "stored",
+      "suppressed_bounces": "suppressedBounces",
+      "suppressed_complaints": "suppressedComplaints",
+      "suppressed_unsubscribed": "suppressedUnsubscribed",
+      "temporary_failed": "temporaryFailed",
+      "temporary_failed_esp_block": "temporaryFailedEspBlock",
+      "unique_clicked": "uniqueClicked",
+      "unique_opened": "uniqueOpened",
+      "unsubscribed": "unsubscribed",
+      "webhook_failure": "webhookFailure"
+    },
+    "Mailgun.API.V1.Analytics.Metrics.Request.Create.Dimensions": {
+      "bot": "bot",
+      "country": "country",
+      "device": "device",
+      "domain": "domain",
+      "ip": "ip",
+      "ip_pool": "ipPool",
+      "recipient_domain": "recipientDomain",
+      "recipient_provider": "recipientProvider",
+      "subaccount": "subaccount",
+      "tag": "tag",
+      "time": "time"
+    },
+    "Mailgun.API.V1.Analytics.Usage.Metrics.Request.Create.Dimensions": {
+      "subaccount": "subaccount",
+      "time": "time"
+    },
+    "Mailgun.API.V1.Analytics.Usage.Metrics.Request.Create.Metrics": {
+      "accessibility_count": "accessibilityCount",
+      "accessibility_failed_count": "accessibilityFailedCount",
+      "archived_count": "archivedCount",
+      "domain_blocklist_monitoring_count": "domainBlocklistMonitoringCount",
+      "email_preview_count": "emailPreviewCount",
+      "email_preview_failed_count": "emailPreviewFailedCount",
+      "email_validation_bulk_count": "emailValidationBulkCount",
+      "email_validation_count": "emailValidationCount",
+      "email_validation_list_count": "emailValidationListCount",
+      "email_validation_mailgun_count": "emailValidationMailgunCount",
+      "email_validation_mailjet_count": "emailValidationMailjetCount",
+      "email_validation_public_count": "emailValidationPublicCount",
+      "email_validation_single_count": "emailValidationSingleCount",
+      "email_validation_valid_count": "emailValidationValidCount",
+      "image_validation_count": "imageValidationCount",
+      "image_validation_failed_count": "imageValidationFailedCount",
+      "ip_blocklist_monitoring_count": "ipBlocklistMonitoringCount",
+      "link_validation_count": "linkValidationCount",
+      "link_validation_failed_count": "linkValidationFailedCount",
+      "processed_count": "processedCount",
+      "seed_test_count": "seedTestCount",
+      "spam_content_check_count": "spamContentCheckCount",
+      "spam_content_check_failed_count": "spamContentCheckFailedCount"
+    },
+    "Mailgun.API.V1.DynamicPools.Domains.Request.GetQuery.SortBy": {
+      "bounce_rate": "bounceRate",
+      "complaint_rate": "complaintRate",
+      "name": "name"
+    },
+    "Mailgun.API.V1.DynamicPools.Domains.Request.GetQuery.SortOrder": {
+      "ascending": "ascending",
+      "descending": "descending"
+    },
+    "Mailgun.API.V1.Keys.Request.Create.Values.Kind": {
+      "domain": "domain",
+      "user": "user",
+      "web": "web"
+    },
+    "Mailgun.API.V1.Keys.Request.Create.Values.Role": {
+      "admin": "admin",
+      "basic": "basic",
+      "developer": "developer",
+      "sending": "sending"
+    },
+    "Mailgun.API.V1.Keys.Request.ListQuery.Kind": {
+      "domain": "domain",
+      "user": "user",
+      "web": "web"
+    },
+    "Mailgun.API.V1.Thresholds.Alerts.Send.Request.Create.AlertChannels": {
+      "email": "email",
+      "slack": "slack",
+      "webhook": "webhook"
+    },
+    "Mailgun.API.V1.Thresholds.Alerts.Send.Request.Replace.AlertChannels": {
+      "email": "email",
+      "slack": "slack",
+      "webhook": "webhook"
+    },
+    "Mailgun.API.V1.Webhooks.Request.Create.Values.EventTypes": {
+      "accepted": "accepted",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delivered": "delivered",
+      "opened": "opened",
+      "permanent_fail": "permanentFail",
+      "temporary_fail": "temporaryFail",
+      "unsubscribed": "unsubscribed"
+    },
+    "Mailgun.API.V1.Webhooks.Request.Replace.Values.EventTypes": {
+      "accepted": "accepted",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delivered": "delivered",
+      "opened": "opened",
+      "permanent_fail": "permanentFail",
+      "temporary_fail": "temporaryFail",
+      "unsubscribed": "unsubscribed"
+    },
+    "Mailgun.API.V2.BounceClassification.Metrics.Request.Create.Dimensions": {
+      "account.name": "accountName",
+      "category": "category",
+      "criticality": "criticality",
+      "domain.name": "domainName",
+      "entity-name": "entityName",
+      "envelope.i-ip-pool-name": "envelopeIIpPoolName",
+      "envelope.sending-ip": "envelopeSendingIp",
+      "group-id": "groupId",
+      "recipient-domain": "recipientDomain",
+      "severity": "severity",
+      "tag": "tag",
+      "tags": "tags",
+      "timestamp": "timestamp"
+    },
+    "Mailgun.API.V2.Thresholds.LimitsPrimary.Request.Create.AlertChannels": {
+      "email": "email",
+      "slack": "slack",
+      "webhook": "webhook"
+    },
+    "Mailgun.API.V2.Thresholds.LimitsPrimary.Request.Replace.AlertChannels": {
+      "email": "email",
+      "slack": "slack",
+      "webhook": "webhook"
+    },
+    "Mailgun.API.V3.Domains.Webhooks.Request.Create.Values.Id": {
+      "accepted": "accepted",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delivered": "delivered",
+      "opened": "opened",
+      "permanent_fail": "permanentFail",
+      "temporary_fail": "temporaryFail",
+      "unsubscribed": "unsubscribed"
+    },
+    "Mailgun.API.V3.Events.Request.GetQuery.Ascending": {
+      "no": "no",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Events.Request.GetQuery.Severity": {
+      "permanent": "permanent",
+      "temporary": "temporary"
+    },
+    "Mailgun.API.V3.Lists.Request.MembersJsonQuery.Members": {
+      "ListMemberRequest[]": "list",
+      "string": "text"
+    },
+    "Mailgun.API.V3.Request.Messages.Values.ODkim": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.Messages.Values.ORequireTls": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.Messages.Values.OSkipVerification": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.Messages.Values.OTracking": {
+      "false": "false",
+      "htmlonly": "htmlonly",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.Messages.Values.OTrackingClicks": {
+      "false": "false",
+      "htmlonly": "htmlonly",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.Messages.Values.OTrackingOpens": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.Messages.Values.OTrackingPixelLocationTop": {
+      "false": "false",
+      "htmlonly": "htmlonly",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.MessagesMime.Values.ODkim": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.MessagesMime.Values.ORequireTls": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.MessagesMime.Values.OSkipVerification": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.MessagesMime.Values.OTracking": {
+      "false": "false",
+      "htmlonly": "htmlonly",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.MessagesMime.Values.OTrackingClicks": {
+      "false": "false",
+      "htmlonly": "htmlonly",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.MessagesMime.Values.OTrackingOpens": {
+      "false": "false",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Request.MessagesMime.Values.OTrackingPixelLocationTop": {
+      "false": "false",
+      "htmlonly": "htmlonly",
+      "no": "no",
+      "true": "true",
+      "yes": "yes"
+    },
+    "Mailgun.API.V3.Templates.Request.GetDomainNameQuery.Page": {
+      "first": "first",
+      "last": "last",
+      "next": "next",
+      "previous": "previous"
+    },
+    "Mailgun.API.V3.Templates.Versions.Request.GetDomainNameTemplateNameQuery.Page": {
+      "first": "first",
+      "last": "last",
+      "next": "next",
+      "previous": "previous"
+    },
+    "Mailgun.API.V4.Domains.Webhooks.Request.Create.EventTypes": {
+      "accepted": "accepted",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delivered": "delivered",
+      "opened": "opened",
+      "permanent_fail": "permanentFail",
+      "temporary_fail": "temporaryFail",
+      "unsubscribed": "unsubscribed"
+    },
+    "Mailgun.API.V4.Domains.Webhooks.Request.Replace.EventTypes": {
+      "accepted": "accepted",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delivered": "delivered",
+      "opened": "opened",
+      "permanent_fail": "permanentFail",
+      "temporary_fail": "temporaryFail",
+      "unsubscribed": "unsubscribed"
+    },
+    "Mailgun.API.V4.Templates.Request.GetQuery.Page": {
+      "first": "first",
+      "last": "last",
+      "next": "next",
+      "previous": "previous"
+    },
+    "Mailgun.API.V4.Templates.Versions.Request.GetTemplateNameQuery.Page": {
+      "first": "first",
+      "last": "last",
+      "next": "next",
+      "previous": "previous"
+    },
+    "Mailgun.API.V5.Accounts.Subaccounts.Request.GetQuery.Sort": {
+      "asc": "asc",
+      "desc": "desc"
+    },
+    "Mailgun.API.V5.Users.Request.GetQuery.Role": {
+      "admin": "admin",
+      "basic": "basic",
+      "billing": "billing",
+      "developer": "developer",
+      "support": "support"
+    },
+    "Mailgun.EventResponse.Event": {
+      "accepted": "accepted",
+      "clicked": "clicked",
+      "complained": "complained",
+      "delivered": "delivered",
+      "email_validation": "emailValidation",
+      "failed": "failed",
+      "list_member_upload_error": "listMemberUploadError",
+      "list_member_uploaded": "listMemberUploaded",
+      "list_uploaded": "listUploaded",
+      "opened": "opened",
+      "rejected": "rejected",
+      "stored": "stored",
+      "unsubscribed": "unsubscribed"
+    },
+    "Mailgun.EventResponse.LogLevel": {
+      "error": "error",
+      "info": "info",
+      "warn": "warn"
+    },
+    "Mailgun.EventResponse.Severity": {
+      "permanent": "permanent",
+      "temporary": "temporary"
+    },
+    "Mailgun.GithubComMailgunAccountsApiSubaccount.Status": {
+      "closed": "closed",
+      "disabled": "disabled",
+      "open": "open"
+    },
+    "Mailgun.GithubComMailgunAnalyticsClientGolangFilterPredicate.Attribute": {
+      "bot": "bot",
+      "country": "country",
+      "device": "device",
+      "domain": "domain",
+      "ip": "ip",
+      "ip_pool": "ipPool",
+      "recipient_domain": "recipientDomain",
+      "recipient_provider": "recipientProvider",
+      "subaccount": "subaccount",
+      "tag": "tag"
+    },
+    "Mailgun.GithubComMailgunBounceClassificationInternalApiFilterPredicate.Attribute": {
+      "account.name": "accountName",
+      "category": "category",
+      "criticality": "criticality",
+      "domain.name": "domainName",
+      "entity-name": "entityName",
+      "envelope.i-ip-pool-name": "envelopeIIpPoolName",
+      "envelope.sending-ip": "envelopeSendingIp",
+      "group-id": "groupId",
+      "recipient-domain": "recipientDomain",
+      "severity": "severity",
+      "tag": "tag",
+      "tags": "tags"
+    },
+    "Mailgun.GithubComMailgunBounceClassificationInternalApiMetricsResponse.Dimensions": {
+      "account.name": "accountName",
+      "category": "category",
+      "criticality": "criticality",
+      "domain.name": "domainName",
+      "entity-name": "entityName",
+      "envelope.i-ip-pool-name": "envelopeIIpPoolName",
+      "envelope.sending-ip": "envelopeSendingIp",
+      "group-id": "groupId",
+      "recipient-domain": "recipientDomain",
+      "severity": "severity",
+      "tag": "tag",
+      "tags": "tags",
+      "timestamp": "timestamp"
+    },
+    "Mailgun.GithubComMailgunLogsApiPkgApiModelFilterPredicate.Attribute": {
+      "attachment_filename": "attachmentFilename",
+      "bot": "bot",
+      "country": "country",
+      "delivered_at": "deliveredAt",
+      "delivery_status_bounce_type": "deliveryStatusBounceType",
+      "delivery_status_code": "deliveryStatusCode",
+      "delivery_status_message": "deliveryStatusMessage",
+      "device": "device",
+      "domain": "domain",
+      "event": "event",
+      "from": "from",
+      "i_classification_group_id": "iClassificationGroupId",
+      "i_classification_rule_id": "iClassificationRuleId",
+      "id": "id",
+      "ip": "ip",
+      "ip_pool": "ipPool",
+      "is_routed": "isRouted",
+      "mailing_list_address": "mailingListAddress",
+      "message_id": "messageId",
+      "recipient": "recipient",
+      "recipient_domain": "recipientDomain",
+      "recipient_provider": "recipientProvider",
+      "recipients": "recipients",
+      "severity": "severity",
+      "size": "size",
+      "subaccount": "subaccount",
+      "subject": "subject",
+      "tag": "tag",
+      "to": "to",
+      "user_variables": "userVariables"
+    },
+    "Mailgun.GithubComMailgunThresholdsApiHitListItem.Dimension": {
+      "domain": "domain",
+      "ip": "ip",
+      "ip_pool": "ipPool",
+      "recipient_provider": "recipientProvider",
+      "subaccount": "subaccount"
+    },
+    "Mailgun.GithubComMailgunThresholdsApiHitListItem.Metric": {
+      "complained_rate": "complainedRate",
+      "delivered_rate": "deliveredRate",
+      "hard_bounce_rate": "hardBounceRate",
+      "temporary_fail_rate": "temporaryFailRate"
+    },
+    "Mailgun.GithubComMailgunThresholdsApiSendAlertItem.AlertChannels": {
+      "email": "email",
+      "slack": "slack",
+      "webhook": "webhook"
+    }
+  },
   "nested": [
     "Mailgun.API.V1.Alerts.Email.Test.Request.Create",
     "Mailgun.API.V1.Alerts.Settings.Events.Request.Create",
@@ -301,7 +768,7 @@
     "Mailgun.API.V1.Alerts.Settings.Events.Request.Replace",
     "Mailgun.API.V1.Alerts.Settings.Events.Request.Replace.Settings",
     "Mailgun.API.V1.Alerts.Settings.Slack.Request.Replace",
-    "Mailgun.API.V1.Alerts.Slack.Channels.Request.GetQueryQuery",
+    "Mailgun.API.V1.Alerts.Slack.Channels.Request.GetQuery",
     "Mailgun.API.V1.Alerts.Slack.Test.Request.Create",
     "Mailgun.API.V1.Alerts.Webhooks.Test.Request.Create",
     "Mailgun.API.V1.Analytics.Logs.Request.Create",
@@ -346,8 +813,8 @@
     "Mailgun.API.V1.Webhooks.Request.Create",
     "Mailgun.API.V1.Webhooks.Request.Create.Values",
     "Mailgun.API.V1.Webhooks.Request.Create.Values.EventTypes",
-    "Mailgun.API.V1.Webhooks.Request.DeleteQueryQuery",
-    "Mailgun.API.V1.Webhooks.Request.GetQueryQuery",
+    "Mailgun.API.V1.Webhooks.Request.DeleteQuery",
+    "Mailgun.API.V1.Webhooks.Request.GetQuery",
     "Mailgun.API.V1.Webhooks.Request.Replace",
     "Mailgun.API.V1.Webhooks.Request.Replace.Values",
     "Mailgun.API.V1.Webhooks.Request.Replace.Values.EventTypes",
@@ -419,7 +886,7 @@
     "Mailgun.API.V3.Events.Request.GetQuery.Severity",
     "Mailgun.API.V3.Forwards.Request.CreateQuery",
     "Mailgun.API.V3.Forwards.Request.DeleteQuery",
-    "Mailgun.API.V3.Forwards.Request.GetQueryQuery",
+    "Mailgun.API.V3.Forwards.Request.GetQuery",
     "Mailgun.API.V3.Forwards.Request.ReplaceQuery",
     "Mailgun.API.V3.IpPools.Delegate.Request.Delete",
     "Mailgun.API.V3.IpPools.Delegate.Request.Delete.Values",
@@ -432,7 +899,7 @@
     "Mailgun.API.V3.IpPools.Request.IpsJson",
     "Mailgun.API.V3.IpPools.Request.Update",
     "Mailgun.API.V3.IpPools.Request.Update.Values",
-    "Mailgun.API.V3.IpWarmups.Request.GetQueryQuery",
+    "Mailgun.API.V3.IpWarmups.Request.GetQuery",
     "Mailgun.API.V3.Ips.Account.Settings.Request.Update",
     "Mailgun.API.V3.Ips.Account.Settings.Request.Update.ExtraDedicatedIps",
     "Mailgun.API.V3.Ips.Details.All.Request.ListQuery",
@@ -508,7 +975,7 @@
     "Mailgun.API.V3.Stats.Filter.Request.GetQuery",
     "Mailgun.API.V3.Stats.Total.Domains.Request.GetQuery",
     "Mailgun.API.V3.Stats.Total.Request.GetDomainQuery",
-    "Mailgun.API.V3.Stats.Total.Request.GetQueryQuery",
+    "Mailgun.API.V3.Stats.Total.Request.GetQuery",
     "Mailgun.API.V3.Tag.Request.DeleteQuery",
     "Mailgun.API.V3.Tag.Request.GetQuery",
     "Mailgun.API.V3.Tag.Request.ReplaceQuery",
@@ -518,16 +985,16 @@
     "Mailgun.API.V3.Templates.Copy.Request.Replace",
     "Mailgun.API.V3.Templates.Request.Create",
     "Mailgun.API.V3.Templates.Request.Create.Values",
-    "Mailgun.API.V3.Templates.Request.GetDomainNameQueryQuery",
-    "Mailgun.API.V3.Templates.Request.GetDomainNameQueryQuery.Page",
+    "Mailgun.API.V3.Templates.Request.GetDomainNameQuery",
+    "Mailgun.API.V3.Templates.Request.GetDomainNameQuery.Page",
     "Mailgun.API.V3.Templates.Request.GetDomainNameTemplateNameQuery",
     "Mailgun.API.V3.Templates.Request.Replace",
     "Mailgun.API.V3.Templates.Request.Replace.Values",
     "Mailgun.API.V3.Templates.Versions.Copy.Request.ReplaceQuery",
     "Mailgun.API.V3.Templates.Versions.Request.Create",
     "Mailgun.API.V3.Templates.Versions.Request.Create.Values",
-    "Mailgun.API.V3.Templates.Versions.Request.GetDomainNameTemplateNameQueryQuery",
-    "Mailgun.API.V3.Templates.Versions.Request.GetDomainNameTemplateNameQueryQuery.Page",
+    "Mailgun.API.V3.Templates.Versions.Request.GetDomainNameTemplateNameQuery",
+    "Mailgun.API.V3.Templates.Versions.Request.GetDomainNameTemplateNameQuery.Page",
     "Mailgun.API.V3.Templates.Versions.Request.Replace",
     "Mailgun.API.V3.Templates.Versions.Request.Replace.Values",
     "Mailgun.API.V3.Unsubscribes.Import.Request.Create",
@@ -537,15 +1004,15 @@
     "Mailgun.API.V3.Whitelists.Import.Request.Create.Values",
     "Mailgun.API.V3.Whitelists.Request.Create",
     "Mailgun.API.V3.Whitelists.Request.Create.Values",
-    "Mailgun.API.V3.Whitelists.Request.GetDomainNameQueryQuery",
+    "Mailgun.API.V3.Whitelists.Request.GetDomainNameQuery",
     "Mailgun.API.V4.Address.Validate.Bulk.Request.DeleteHeaders",
     "Mailgun.API.V4.Address.Validate.Bulk.Request.DeleteHeaders.Values",
-    "Mailgun.API.V4.Address.Validate.Bulk.Request.GetHeadersHeaders",
-    "Mailgun.API.V4.Address.Validate.Bulk.Request.GetHeadersHeaders.Values",
+    "Mailgun.API.V4.Address.Validate.Bulk.Request.GetHeaders",
+    "Mailgun.API.V4.Address.Validate.Bulk.Request.GetHeaders.Values",
     "Mailgun.API.V4.Address.Validate.Bulk.Request.GetListIdHeaders",
     "Mailgun.API.V4.Address.Validate.Bulk.Request.GetListIdHeaders.Values",
-    "Mailgun.API.V4.Address.Validate.Bulk.Request.OptionsHeadersHeaders",
-    "Mailgun.API.V4.Address.Validate.Bulk.Request.OptionsHeadersHeaders.Values",
+    "Mailgun.API.V4.Address.Validate.Bulk.Request.OptionsHeaders",
+    "Mailgun.API.V4.Address.Validate.Bulk.Request.OptionsHeaders.Values",
     "Mailgun.API.V4.Address.Validate.Bulk.Request.OptionsListIdHeaders",
     "Mailgun.API.V4.Address.Validate.Bulk.Request.OptionsListIdHeaders.Values",
     "Mailgun.API.V4.Address.Validate.Bulk.Request.Update",
@@ -566,16 +1033,16 @@
     "Mailgun.API.V4.Templates.Copy.Request.Replace",
     "Mailgun.API.V4.Templates.Request.Create",
     "Mailgun.API.V4.Templates.Request.Create.Values",
-    "Mailgun.API.V4.Templates.Request.GetQueryQuery",
-    "Mailgun.API.V4.Templates.Request.GetQueryQuery.Page",
+    "Mailgun.API.V4.Templates.Request.GetQuery",
+    "Mailgun.API.V4.Templates.Request.GetQuery.Page",
     "Mailgun.API.V4.Templates.Request.GetTemplateNameQuery",
     "Mailgun.API.V4.Templates.Request.Replace",
     "Mailgun.API.V4.Templates.Request.Replace.Values",
     "Mailgun.API.V4.Templates.Versions.Copy.Request.ReplaceQuery",
     "Mailgun.API.V4.Templates.Versions.Request.Create",
     "Mailgun.API.V4.Templates.Versions.Request.Create.Values",
-    "Mailgun.API.V4.Templates.Versions.Request.GetTemplateNameQueryQuery",
-    "Mailgun.API.V4.Templates.Versions.Request.GetTemplateNameQueryQuery.Page",
+    "Mailgun.API.V4.Templates.Versions.Request.GetTemplateNameQuery",
+    "Mailgun.API.V4.Templates.Versions.Request.GetTemplateNameQuery.Page",
     "Mailgun.API.V4.Templates.Versions.Request.Replace",
     "Mailgun.API.V4.Templates.Versions.Request.Replace.Values",
     "Mailgun.API.V5.Accounts.Features.Request.Replace",
@@ -589,13 +1056,13 @@
     "Mailgun.API.V5.Accounts.Subaccounts.Request.DeleteHeaders",
     "Mailgun.API.V5.Accounts.Subaccounts.Request.DeleteHeaders.Values",
     "Mailgun.API.V5.Accounts.Subaccounts.Request.DisableQuery",
-    "Mailgun.API.V5.Accounts.Subaccounts.Request.GetQueryQuery",
-    "Mailgun.API.V5.Accounts.Subaccounts.Request.GetQueryQuery.Sort",
+    "Mailgun.API.V5.Accounts.Subaccounts.Request.GetQuery",
+    "Mailgun.API.V5.Accounts.Subaccounts.Request.GetQuery.Sort",
     "Mailgun.API.V5.Sandbox.AuthRecipients.Reply.Create",
     "Mailgun.API.V5.Sandbox.AuthRecipients.Reply.Get",
     "Mailgun.API.V5.Sandbox.AuthRecipients.Request.CreateQuery",
-    "Mailgun.API.V5.Users.Request.GetQueryQuery",
-    "Mailgun.API.V5.Users.Request.GetQueryQuery.Role",
+    "Mailgun.API.V5.Users.Request.GetQuery",
+    "Mailgun.API.V5.Users.Request.GetQuery.Role",
     "Mailgun.EventResponse.Batch",
     "Mailgun.EventResponse.ClientInfo",
     "Mailgun.EventResponse.Event",
@@ -950,6 +1417,7 @@
     "EnvelopeObject": "EnvelopeObject",
     "EventResponse": "EventResponse",
     "GetResponse": "GetResponse",
+    "ListMemberRequest (Form)": "ListMemberRequestForm",
     "ListMemberResponse": "ListMemberResponse",
     "MailingListResponse": "MailingListResponse",
     "MessageObject": "MessageObject",

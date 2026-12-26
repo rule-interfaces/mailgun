@@ -1,65 +1,22 @@
-public import Form
-public import Form_Macros
-public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-public import HTTP_Router_Multipart
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Whitelists {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Import: Import.Interface, Sendable {
-        public protocol Interface {
-            func create(domainName: String, _ request: Mailgun.API.V3.Whitelists.Import.Request.Create) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.IpPools.Item {
+    public struct Domains: Sendable {
+        package let contract: MailgunContracts.API
+        package let poolId: String
     }
 }
 
-extension Mailgun.API.V3.Whitelists.Import: HTTP.Interface {}
-
-extension Mailgun.API.V3.Whitelists.Import.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3"
-        \.domainName
-        "whitelists/import"
-        HTTP.Body.multipart(Mailgun.API.V3.Whitelists.Import.Request.Create.self)
-    }
+extension Mailgun.Path.V3.IpPools.Item {
+    public var domains: Mailgun.Path.V3.IpPools.Item.Domains { .init(contract: contract, poolId: poolId) }
 }
 
-extension Mailgun.API.V3.Whitelists.Import {
-    public enum Request {}
-}
-
-extension Mailgun.API.V3.Whitelists.Import.Request {
-    public struct Create: Hashable, Sendable, HTTP.Body.Multipart.Upload {
-        public var file: String
-
-        public init(file: String) {
-            self.file = file
-        }
-
-        public init?(values: Values, files: [String: [HTTP.Body.Multipart.File]]) {
-            self.init(file: values.file)
-        }
-
-        public var values: Values { .init(file: file) }
-
-        public var files: [String: [HTTP.Body.Multipart.File]] {
-            [:]
-        }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            public var file: String
-
-            public init(file: String) {
-                self.file = file
-            }
-        }
+extension Mailgun.Path.V3.IpPools.Item.Domains {
+    public func get(limit: Int64? = nil, page: String? = nil, search: String? = nil, sortBy: String? = nil, sortOrder: String? = nil) async throws(Mailgun.Failure) -> String {
+        try await self.contract.v3.ipPools.domains.get(
+            poolId: self.poolId,
+            MailgunContracts1.V3.IpPools.Domains.Request.GetQuery(limit: limit, page: page, search: search, sortBy: sortBy, sortOrder: sortOrder)
+        )
     }
 }

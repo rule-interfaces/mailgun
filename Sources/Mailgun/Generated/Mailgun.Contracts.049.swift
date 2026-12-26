@@ -1,27 +1,25 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Aggregates {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Countries: Countries.Interface, Sendable {
-        public protocol Interface {
-            func get(domain: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunScoutApiCountriesAggregateResponse
-        }
+extension Mailgun.Path.V3.Ips.Item {
+    public struct Domains: Sendable {
+        package let contract: MailgunContracts.API
+        package let ip: String
     }
 }
 
-extension Mailgun.API.V3.Aggregates.Countries: HTTP.Interface {}
+extension Mailgun.Path.V3.Ips.Item {
+    public var domains: Mailgun.Path.V3.Ips.Item.Domains { .init(contract: contract, ip: ip) }
+}
 
-extension Mailgun.API.V3.Aggregates.Countries.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3"
-        \.domain
-        "aggregates/countries"
+extension Mailgun.Path.V3.Ips.Item.Domains {
+    public func list(limit: Int64, search: String, skip: Int64) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiAccountDomainsResponse {
+        try await self.contract.v3.ips.domains.list(ip: self.ip, MailgunContracts1.V3.Ips.Domains.Request.ListQuery(limit: limit, search: search, skip: skip))
+    }
+
+    public func create() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiStartSagaResponse { try await self.contract.v3.ips.domains.create(ip: self.ip) }
+
+    public func delete(alternative: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiStartSagaResponse {
+        try await self.contract.v3.ips.domains.delete(ip: self.ip, MailgunContracts1.V3.Ips.Domains.Request.DeleteQuery(alternative: alternative))
     }
 }

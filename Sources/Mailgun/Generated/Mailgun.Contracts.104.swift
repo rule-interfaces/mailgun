@@ -1,27 +1,40 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V1.DynamicPools.Domains {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct History: History.Interface, Sendable {
-        public protocol Interface {
-            func get(name: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunBandersnatchModelHistoryRecord
-        }
+extension Mailgun.Path.V3.Item {
+    public struct Templates: Sendable {
+        package let contract: MailgunContracts.API
+        package let domainName: String
     }
 }
 
-extension Mailgun.API.V1.DynamicPools.Domains.History: HTTP.Interface {}
+extension Mailgun.Path.V3.Item {
+    public var templates: Mailgun.Path.V3.Item.Templates { .init(contract: contract, domainName: domainName) }
+}
 
-extension Mailgun.API.V1.DynamicPools.Domains.History.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/dynamic_pools/domains"
-        \.name
-        "history"
+extension Mailgun.Path.V3.Item.Templates {
+    public func get(
+        page: MailgunContracts1.V3.Templates.Request.GetDomainNameQuery.Page? = nil,
+        limit: Int64? = nil,
+        p: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiGetPageResponse {
+        try await self.contract.v3.templates.get(domainName: self.domainName, MailgunContracts1.V3.Templates.Request.GetDomainNameQuery(page: page, limit: limit, p: p))
     }
+
+    public func create(
+        name: String,
+        description: String? = nil,
+        createdBy: String? = nil,
+        template: String? = nil,
+        tag: String? = nil,
+        comment: String? = nil,
+        headers: String? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTempleHttpapiCreateTemplateOrVersionResponse {
+        try await self.contract.v3.templates.create(
+            domainName: self.domainName,
+            MailgunContracts1.V3.Templates.Request.Create(name: name, description: description, createdBy: createdBy, template: template, tag: tag, comment: comment, headers: headers)
+        )
+    }
+
+    public func delete() async throws(Mailgun.Failure) -> Mailgun.Acknowledgement { try await self.contract.v3.templates.delete(domainName: self.domainName) }
 }

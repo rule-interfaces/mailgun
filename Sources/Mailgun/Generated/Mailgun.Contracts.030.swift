@@ -1,105 +1,19 @@
-public import Form
-public import Form_Macros
-public import HTTP
-public import HTTP_Router
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-public import HTTP_Router_Multipart
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Ips: Ips.Interface, Sendable {
-        public protocol Interface {
-            var domain: Mailgun.API.V3.Ips.Domain { get }
-            var account: Mailgun.API.V3.Ips.Account { get }
-            var domains: Mailgun.API.V3.Ips.Domains { get }
-            var request: Mailgun.API.V3.Ips.Request { get }
-            var details: Mailgun.API.V3.Ips.Details { get }
-            var subaccounts: Mailgun.API.V3.Ips.Subaccounts { get }
-            func list(_ query: Mailgun.API.V3.Ips.RequestValues.ListQuery) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiAccountListIpsDocResponse
-            func get(ip: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiAccountGetDocResponse
-            func ipBand(addr: String, _ request: Mailgun.API.V3.Ips.RequestValues.IpBand) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3.Domains.ItemStep2 {
+    public struct DkimAuthority: Sendable {
+        package let contract: MailgunContracts.API
+        package let name: String
     }
 }
 
-extension Mailgun.API.V3.Ips: HTTP.Interface {}
-
-extension Mailgun.API.V3.Ips.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/ips"
-        HTTP.Query.form(Mailgun.API.V3.Ips.RequestValues.ListQuery.self)
-    }
+extension Mailgun.Path.V3.Domains.ItemStep2 {
+    public var dkimAuthority: Mailgun.Path.V3.Domains.ItemStep2.DkimAuthority { .init(contract: contract, name: name) }
 }
 
-extension Mailgun.API.V3.Ips.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v3/ips"
-        \.ip
-    }
-}
-
-extension Mailgun.API.V3.Ips.IpBand: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3/ips"
-        \.addr
-        "ip_band"
-        HTTP.Body.multipart(Mailgun.API.V3.Ips.RequestValues.IpBand.self)
-    }
-}
-
-extension Mailgun.API.V3.Ips {
-    public enum RequestValues {}
-}
-
-extension Mailgun.API.V3.Ips.RequestValues {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var dedicated: Bool?
-        public var enabled: Bool?
-
-        public init(dedicated: Bool? = nil, enabled: Bool? = nil) {
-            self.dedicated = dedicated
-            self.enabled = enabled
-        }
-    }
-}
-
-extension Mailgun.API.V3.Ips.RequestValues {
-    public struct IpBand: Hashable, Sendable, HTTP.Body.Multipart.Upload {
-        public var ipBand: String
-
-        public init(ipBand: String) {
-            self.ipBand = ipBand
-        }
-
-        public init?(values: Values, files: [String: [HTTP.Body.Multipart.File]]) {
-            self.init(ipBand: values.ipBand)
-        }
-
-        public var values: Values { .init(ipBand: ipBand) }
-
-        public var files: [String: [HTTP.Body.Multipart.File]] {
-            [:]
-        }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            public var ipBand: String
-
-            public init(ipBand: String) {
-                self.ipBand = ipBand
-            }
-        }
+extension Mailgun.Path.V3.Domains.ItemStep2.DkimAuthority {
+    public func replace(self _self: Bool? = nil) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunDomainsHttpapiReassignDkimAuthorityResp {
+        try await self.contract.v3.domains.dkimAuthority.replace(name: self.name, MailgunContracts1.V3.Domains.DkimAuthority.Request.Replace(self: _self))
     }
 }

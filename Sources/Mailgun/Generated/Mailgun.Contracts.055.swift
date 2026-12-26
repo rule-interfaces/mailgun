@@ -1,65 +1,20 @@
-public import Form
-public import Form_Macros
-public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-public import HTTP_Router_Multipart
-import IETF_RFC_9110
-public import Interface
-import JSON
+import Mailgun_Contracts_1
+public import Mailgun_Types
 
-extension Mailgun.API.V3.Complaints {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Import: Import.Interface, Sendable {
-        public protocol Interface {
-            func create(domainName: String, _ request: Mailgun.API.V3.Complaints.Import.Request.Create) async throws(Mailgun.Failure) -> Mailgun.Acknowledgement
-        }
+extension Mailgun.Path.V3 {
+    public struct IpPools: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V3.Complaints.Import: HTTP.Interface {}
-
-extension Mailgun.API.V3.Complaints.Import.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v3"
-        \.domainName
-        "complaints/import"
-        HTTP.Body.multipart(Mailgun.API.V3.Complaints.Import.Request.Create.self)
-    }
+extension Mailgun.Path.V3 {
+    public var ipPools: Mailgun.Path.V3.IpPools { .init(contract: contract) }
 }
 
-extension Mailgun.API.V3.Complaints.Import {
-    public enum Request {}
-}
+extension Mailgun.Path.V3.IpPools {
+    public func get() async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTowerApiIpPoolsListSuccessResponse { try await self.contract.v3.ipPools.get() }
 
-extension Mailgun.API.V3.Complaints.Import.Request {
-    public struct Create: Hashable, Sendable, HTTP.Body.Multipart.Upload {
-        public var file: String
-
-        public init(file: String) {
-            self.file = file
-        }
-
-        public init?(values: Values, files: [String: [HTTP.Body.Multipart.File]]) {
-            self.init(file: values.file)
-        }
-
-        public var values: Values { .init(file: file) }
-
-        public var files: [String: [HTTP.Body.Multipart.File]] {
-            [:]
-        }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            public var file: String
-
-            public init(file: String) {
-                self.file = file
-            }
-        }
+    public func create(description: String, name: String, ip: String? = nil) async throws(Mailgun.Failure) -> String {
+        try await self.contract.v3.ipPools.create(MailgunContracts1.V3.IpPools.Request.Create(description: description, name: name, ip: ip))
     }
 }

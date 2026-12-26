@@ -1,14 +1,11 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import Mailgun_Types
 
-extension Mailgun.API.V1.Alerts {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Email: Email.Interface, Sendable {
-        public protocol Interface {
-            var test: Mailgun.API.V1.Alerts.Email.Test { get }
-        }
+extension Mailgun.Path.V4 {
+    public struct Address: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V1.Alerts.Email: HTTP.Interface {}
+extension Mailgun.Path.V4 {
+    public var address: Mailgun.Path.V4.Address { .init(contract: contract) }
+}

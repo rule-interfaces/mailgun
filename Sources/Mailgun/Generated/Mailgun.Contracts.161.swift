@@ -1,37 +1,26 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import Mailgun_Contracts_2
+public import Mailgun_Types
 
-extension Mailgun.API.V2 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct X509: X509.Interface, Sendable {
-        public protocol Interface {
-            var status: Mailgun.API.V2.X509.Status { get }
-            func update(domain: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTerminatorHttpapiGenerateResponse
-            func replace(domain: String) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunTerminatorHttpapiGenerateResponse
-        }
+extension Mailgun.Path.V1.DynamicPools {
+    public struct Domains: Sendable {
+        package let contract: MailgunContracts.API
     }
 }
 
-extension Mailgun.API.V2.X509: HTTP.Interface {}
-
-extension Mailgun.API.V2.X509.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v2/x509"
-        \.domain
-    }
+extension Mailgun.Path.V1.DynamicPools {
+    public var domains: Mailgun.Path.V1.DynamicPools.Domains { .init(contract: contract) }
 }
 
-extension Mailgun.API.V2.X509.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "v2/x509"
-        \.domain
+extension Mailgun.Path.V1.DynamicPools.Domains {
+    public func get(
+        limit: Int64? = nil,
+        account: String? = nil,
+        pool: String? = nil,
+        sortBy: MailgunContracts2.V1.DynamicPools.Domains.Request.GetQuery.SortBy? = nil,
+        sortOrder: MailgunContracts2.V1.DynamicPools.Domains.Request.GetQuery.SortOrder? = nil
+    ) async throws(Mailgun.Failure) -> Mailgun.GithubComMailgunBandersnatchApiDomainListResponse {
+        try await self.contract.v1.dynamicPools.domains.get(
+            MailgunContracts2.V1.DynamicPools.Domains.Request.GetQuery(limit: limit, account: account, pool: pool, sortBy: sortBy, sortOrder: sortOrder)
+        )
     }
 }
